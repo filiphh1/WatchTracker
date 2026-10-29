@@ -1,0 +1,37 @@
+# ---- dependencies & builds ----
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# ---- secrets: NEVER commit these ----
+.env
+.env.*
+!.env.example
+certs/
+*.pem
+*.key
+*.crt
+*.p12
+cookies*.txt
+*.cookies
+
+# ---- runtime data ----
+data/
+uploads/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+backup*.db
+
+# ---- tooling ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+npm-debug.log*
