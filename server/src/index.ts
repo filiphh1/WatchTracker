@@ -1,0 +1,59 @@
+// Entry point: load config, build the app, open the HTTP or HTTPS port.
+import fs from 'node:fs';
+import http from 'node:http';
+import https from 'node:https';
+import path from 'node:path';
+import { createApp } from './app.js';
+import { ConfigError, loadConfig } from './config.js';
+import { createDevFrontend } from './dev-frontend.js';
+import { logger } from './logger.js';
+
+async function main(): Promise<void> {
+  let config;
+  try {
+    config = loadConfig();
+  } catch (err) {
+    if (err instanceof ConfigError) {
+      logger.error(err.message);
+      process.exit(1);
+    }
+    throw err;
+  }
+
+  fs.mkdirSync(config.dataDir, { recursive: true });
+
+  // The server is created first and the app attached afterwards, because the dev frontend
+  // needs the server for its hot-reload WebSocket.
+  const server = config.https
+    ? https.createServer({
+        cert: fs.readFileSync(path.join(config.certDir, 'server-cert.pem')),
+        key: fs.readFileSync(path.join(config.certDir, 'server-key.pem')),
+      })
+    : http.createServer();
+
+  const devFrontend = config.env === 'development' ? await createDevFrontend(server) : undefined;
+  const app = createApp({ config, devFrontend });
+  server.on('request', app);
+
+  // 0.0.0.0 = IPv4 on all interfaces (the Docker health check uses 127.0.0.1).
+  server.listen(config.port, '0.0.0.0', () => {
+    logger.info(
+      `WatchTracker ${config.env} listening on ${config.https ? 'https' : 'http'}://0.0.0.0:${config.port} (TZ=${config.timeZone})`,
+    );
+    if (!config.tmdbApiKey) logger.warn('TMDB_API_KEY is not set: search and title details will not work');
+    if (!config.vapid) logger.warn('VAPID keys are not set: push notifications are disabled');
+  });
+
+  const shutdown = (signal: string) => {
+    logger.info(`${signal} received, shutting down`);
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 5000).unref();
+  };
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
+}
+
+main().catch((err: unknown) => {
+  logger.error('Failed to start', err);
+  process.exit(1);
+});
