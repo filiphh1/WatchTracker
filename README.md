@@ -7,7 +7,22 @@ Self-hostable tracker for the movies and TV shows you have **watched**, are **wa
 | Document | What it contains |
 | --- | --- |
 
-## Running it
+## Development quick start
+
+Requirements: **Node.js 24**, Docker (for Mailpit, the development mail catcher).
+
+```bash
+npm install
+cp .env.example .env        # then fill it in (never commit it)
+docker compose up -d        # Mailpit: e-mails appear at http://localhost:8025
+npm run dev                 # app + API + hot reload on http://localhost:3444
+```
+
+| Command | What it does |
+| --- | --- |
+| `npm run lint` / `npm run format` | ESLint / Prettier |
+| `npm run typecheck` | TypeScript checks |
+| `npm run build` then `npm start` | production build and start |
 
 ## Data source
 
