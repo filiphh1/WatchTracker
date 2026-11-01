@@ -5,6 +5,8 @@ import https from 'node:https';
 import path from 'node:path';
 import { createApp } from './app.js';
 import { ConfigError, loadConfig } from './config.js';
+import { openDatabase } from './db/connection.js';
+import { migrate } from './db/migrate.js';
 import { createDevFrontend } from './dev-frontend.js';
 import { logger } from './logger.js';
 
@@ -21,6 +23,9 @@ async function main(): Promise<void> {
   }
 
   fs.mkdirSync(config.dataDir, { recursive: true });
+  const db = openDatabase(config.dbPath);
+  const applied = migrate(db);
+  if (applied.length > 0) logger.info(`Applied database migrations: ${applied.join(', ')}`);
 
   // The server is created first and the app attached afterwards, because the dev frontend
   // needs the server for its hot-reload WebSocket.
@@ -32,7 +37,7 @@ async function main(): Promise<void> {
     : http.createServer();
 
   const devFrontend = config.env === 'development' ? await createDevFrontend(server) : undefined;
-  const app = createApp({ config, devFrontend });
+  const app = createApp({ config, db, devFrontend });
   server.on('request', app);
 
   // 0.0.0.0 = IPv4 on all interfaces (the Docker health check uses 127.0.0.1).
@@ -46,7 +51,10 @@ async function main(): Promise<void> {
 
   const shutdown = (signal: string) => {
     logger.info(`${signal} received, shutting down`);
-    server.close(() => process.exit(0));
+    server.close(() => {
+      db.close();
+      process.exit(0);
+    });
     setTimeout(() => process.exit(0), 5000).unref();
   };
   process.on('SIGTERM', () => shutdown('SIGTERM'));

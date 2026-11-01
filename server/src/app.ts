@@ -6,12 +6,14 @@ import express, { type ErrorRequestHandler, type RequestHandler } from 'express'
 import helmet from 'helmet';
 import type { HealthResponse } from '@watchtracker/shared';
 import type { Config } from './config.js';
+import type { Db } from './db/connection.js';
 import { logger } from './logger.js';
 
 export const APP_VERSION = '0.1.0';
 
 export interface AppDeps {
   config: Config;
+  db: Db;
   /** Development only: Vite middleware that serves the React app with hot reload. */
   devFrontend?: RequestHandler;
 }
