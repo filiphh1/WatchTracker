@@ -15,3 +15,5 @@ export interface HealthResponse {
   ok: true;
   version: string;
 }
+
+export * from './auth.js';
