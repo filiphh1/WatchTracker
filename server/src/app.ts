@@ -4,24 +4,28 @@ import fs from 'node:fs';
 import path from 'node:path';
 import express, { type ErrorRequestHandler, type RequestHandler } from 'express';
 import helmet from 'helmet';
-import type { HealthResponse } from '@watchtracker/shared';
-import type { Config } from './config.js';
-import type { Db } from './db/connection.js';
+import type { ApiError, HealthResponse } from '@watchtracker/shared';
+import type { AppContext } from './context.js';
+import { HttpError } from './http/errors.js';
+import { DEFAULT_RATE_LIMITS, loadSession, sameOriginOnly, type RateLimits } from './http/middleware.js';
 import { logger } from './logger.js';
+import { accountRoutes } from './routes/account-routes.js';
+import { authRoutes } from './routes/auth-routes.js';
 
 export const APP_VERSION = '0.1.0';
 
 export interface AppDeps {
-  config: Config;
-  db: Db;
+  ctx: AppContext;
+  rateLimits?: RateLimits;
   /** Development only: Vite middleware that serves the React app with hot reload. */
   devFrontend?: RequestHandler;
 }
 
-export function createApp({ config, devFrontend }: AppDeps): express.Express {
+export function createApp({ ctx, rateLimits = DEFAULT_RATE_LIMITS, devFrontend }: AppDeps): express.Express {
+  const { config } = ctx;
   const app = express();
   app.disable('x-powered-by');
-  // Behind a TLS-terminating proxy (Caddy, Tailscale Serve) the client IP comes from X-Forwarded-For.
+  // Behind a TLS-terminating proxy (Caddy, Tailscale Serve) the client IP and protocol come from X-Forwarded-*.
   if (config.isProduction && !config.https) app.set('trust proxy', 1);
 
   app.use(
@@ -46,7 +50,6 @@ export function createApp({ config, devFrontend }: AppDeps): express.Express {
       strictTransportSecurity: config.https,
     }),
   );
-  app.use(express.json({ limit: '100kb' }));
 
   // Used by the Docker health check; no authentication, reveals nothing sensitive.
   app.get('/health', (_req, res) => {
@@ -54,10 +57,18 @@ export function createApp({ config, devFrontend }: AppDeps): express.Express {
     res.json(body);
   });
 
+  // API middleware chain: same-origin guard → JSON body → session lookup → routes.
+  const api = express.Router();
+  api.use(sameOriginOnly(new URL(config.appUrl).origin));
+  api.use(express.json({ limit: '100kb' }));
+  api.use(loadSession(ctx.auth));
+  api.use('/auth', authRoutes(ctx.auth, rateLimits));
+  api.use('/account', accountRoutes(ctx.auth));
   // Unknown API routes answer JSON 404 instead of falling through to the web app.
-  app.use('/api', (_req, res) => {
-    res.status(404).json({ error: 'Not found' });
+  api.use((_req, res) => {
+    res.status(404).json({ error: 'Not found', code: 'NOT_FOUND' } satisfies ApiError);
   });
+  app.use('/api', api);
 
   // Development: Vite serves the React app. Production: serve the build, index.html for client routes.
   if (devFrontend) {
@@ -70,12 +81,17 @@ export function createApp({ config, devFrontend }: AppDeps): express.Express {
   }
 
   const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+    if (err instanceof HttpError) {
+      const body: ApiError = { error: err.message, code: err.code, fields: err.fields };
+      return void res.status(err.status).json(body);
+    }
+    // Errors from body parsing etc. carry a status; their message is only shown if marked safe (expose).
     const status =
       typeof err?.status === 'number' && err.status >= 400 && err.status < 600 ? err.status : 500;
     if (status >= 500) logger.error('Unhandled error', err);
-    res
-      .status(status)
-      .json({ error: status >= 500 ? 'Internal server error' : String(err.message ?? 'Bad request') });
+    const message =
+      status >= 500 ? 'Internal server error' : err.expose ? String(err.message) : 'Bad request';
+    res.status(status).json({ error: message } satisfies ApiError);
   };
   app.use(errorHandler);
 

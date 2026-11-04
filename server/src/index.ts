@@ -5,6 +5,7 @@ import https from 'node:https';
 import path from 'node:path';
 import { createApp } from './app.js';
 import { ConfigError, loadConfig } from './config.js';
+import { buildContext } from './context.js';
 import { openDatabase } from './db/connection.js';
 import { migrate } from './db/migrate.js';
 import { createDevFrontend } from './dev-frontend.js';
@@ -37,7 +38,11 @@ async function main(): Promise<void> {
     : http.createServer();
 
   const devFrontend = config.env === 'development' ? await createDevFrontend(server) : undefined;
-  const app = createApp({ config, db, devFrontend });
+  const ctx = buildContext(config, db);
+  const app = createApp({ ctx, devFrontend });
+  // Remove expired login sessions at start-up and once a day.
+  ctx.auth.deleteExpiredSessions();
+  setInterval(() => ctx.auth.deleteExpiredSessions(), 24 * 60 * 60 * 1000).unref();
   server.on('request', app);
 
   // 0.0.0.0 = IPv4 on all interfaces (the Docker health check uses 127.0.0.1).
