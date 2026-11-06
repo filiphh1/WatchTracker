@@ -62,3 +62,12 @@ export interface ApiError {
   code?: string;
   fields?: Record<string, string>;
 }
+
+const tokenSchema = z.string().min(10, 'Missing or invalid link').max(100, 'Missing or invalid link');
+
+export const verifyEmailSchema = z.object({ token: tokenSchema });
+export const resendVerificationSchema = z.object({
+  login: z.string().trim().min(1, 'Enter your username or e-mail').max(254),
+});
+export const forgotPasswordSchema = z.object({ email: emailSchema });
+export const resetPasswordSchema = z.object({ token: tokenSchema, password: passwordSchema });
