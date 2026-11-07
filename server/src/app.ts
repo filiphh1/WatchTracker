@@ -62,8 +62,8 @@ export function createApp({ ctx, rateLimits = DEFAULT_RATE_LIMITS, devFrontend }
   api.use(sameOriginOnly(new URL(config.appUrl).origin));
   api.use(express.json({ limit: '100kb' }));
   api.use(loadSession(ctx.auth));
-  api.use('/auth', authRoutes(ctx.auth, rateLimits));
-  api.use('/account', accountRoutes(ctx.auth));
+  api.use('/auth', authRoutes(ctx, rateLimits));
+  api.use('/account', accountRoutes(ctx));
   // Unknown API routes answer JSON 404 instead of falling through to the web app.
   api.use((_req, res) => {
     res.status(404).json({ error: 'Not found', code: 'NOT_FOUND' } satisfies ApiError);

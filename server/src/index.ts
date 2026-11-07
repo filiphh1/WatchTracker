@@ -40,9 +40,13 @@ async function main(): Promise<void> {
   const devFrontend = config.env === 'development' ? await createDevFrontend(server) : undefined;
   const ctx = buildContext(config, db);
   const app = createApp({ ctx, devFrontend });
-  // Remove expired login sessions at start-up and once a day.
-  ctx.auth.deleteExpiredSessions();
-  setInterval(() => ctx.auth.deleteExpiredSessions(), 24 * 60 * 60 * 1000).unref();
+  // Remove expired login sessions and old e-mail tokens at start-up and once a day.
+  const cleanUp = () => {
+    ctx.auth.deleteExpiredSessions();
+    ctx.accountMail.deleteOldTokens();
+  };
+  cleanUp();
+  setInterval(cleanUp, 24 * 60 * 60 * 1000).unref();
   server.on('request', app);
 
   // 0.0.0.0 = IPv4 on all interfaces (the Docker health check uses 127.0.0.1).

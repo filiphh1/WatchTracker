@@ -1,6 +1,14 @@
-// Account routes: register, log in, log out, who am I.
-import { loginSchema, registerSchema } from '@watchtracker/shared';
+// Account routes: register + verify e-mail, log in/out, who am I, forgotten password.
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+  resendVerificationSchema,
+  resetPasswordSchema,
+  verifyEmailSchema,
+} from '@watchtracker/shared';
 import { Router } from 'express';
+import type { AppContext } from '../context.js';
 import {
   limiter,
   requireAuth,
@@ -9,16 +17,39 @@ import {
   type RateLimits,
 } from '../http/middleware.js';
 import { parse } from '../http/validate.js';
-import type { AuthService } from '../services/auth-service.js';
 
 const MINUTE = 60 * 1000;
 
-export function authRoutes(auth: AuthService, limits: RateLimits): Router {
+export function authRoutes({ auth, accountMail }: AppContext, limits: RateLimits): Router {
   const r = Router();
+  // One shared counter for every route that makes the server send an e-mail.
+  const mailLimiter = limiter(limits.account, 60 * MINUTE);
 
   r.post('/register', limiter(limits.account, 60 * MINUTE), async (req, res) => {
     const user = await auth.register(parse(registerSchema, req.body));
+    void accountMail.sendVerification(user); // event "user registered" → verification e-mail
     res.status(201).json({ user });
+  });
+
+  r.post('/verify-email', limiter(limits.login, 15 * MINUTE, { onlyFailures: true }), (req, res) => {
+    const { token } = parse(verifyEmailSchema, req.body);
+    res.json({ user: accountMail.verifyEmail(token) });
+  });
+
+  r.post('/resend-verification', mailLimiter, (req, res) => {
+    accountMail.resendVerification(parse(resendVerificationSchema, req.body).login);
+    res.status(202).json({ message: 'If the account exists and is not verified, a new link has been sent.' });
+  });
+
+  r.post('/forgot-password', mailLimiter, (req, res) => {
+    accountMail.requestPasswordReset(parse(forgotPasswordSchema, req.body).email);
+    res.status(202).json({ message: 'If an account uses this address, a reset link has been sent.' });
+  });
+
+  r.post('/reset-password', limiter(limits.login, 15 * MINUTE, { onlyFailures: true }), async (req, res) => {
+    const { token, password } = parse(resetPasswordSchema, req.body);
+    await accountMail.resetPassword(token, password);
+    res.status(204).end();
   });
 
   r.post('/login', limiter(limits.login, 15 * MINUTE, { onlyFailures: true }), async (req, res) => {

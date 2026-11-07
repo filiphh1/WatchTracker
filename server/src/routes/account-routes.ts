@@ -2,11 +2,11 @@
 // only ever changes the logged-in user's own account (the user id comes from the session, not the request).
 import { changeEmailSchema, changePasswordSchema, changeUsernameSchema } from '@watchtracker/shared';
 import { Router } from 'express';
+import type { AppContext } from '../context.js';
 import { requireAuth } from '../http/middleware.js';
 import { parse } from '../http/validate.js';
-import type { AuthService } from '../services/auth-service.js';
 
-export function accountRoutes(auth: AuthService): Router {
+export function accountRoutes({ auth, accountMail }: AppContext): Router {
   const r = Router();
   r.use(requireAuth);
 
@@ -15,9 +15,13 @@ export function accountRoutes(auth: AuthService): Router {
     res.json({ user: await auth.changeUsername(req.user!.id, body.username, body.currentPassword) });
   });
 
+  // The session stays valid, but the next login needs the new address to be verified.
   r.patch('/email', async (req, res) => {
     const body = parse(changeEmailSchema, req.body);
-    res.json({ user: await auth.changeEmail(req.user!.id, body.email, body.currentPassword) });
+    const oldEmail = req.user!.email;
+    const user = await auth.changeEmail(req.user!.id, body.email, body.currentPassword);
+    accountMail.emailChanged(user, oldEmail);
+    res.json({ user });
   });
 
   r.patch('/password', async (req, res) => {

@@ -38,9 +38,18 @@ Bodies and replies are JSON unless stated otherwise.
 | `POST /api/auth/login` | `{login, password}` — `login` = username **or** e-mail | `200 {user}` + cookie | 401, 403 `EMAIL_NOT_VERIFIED`, 429 (10 failed/15 min/IP) |
 | `POST /api/auth/logout` | — | `204`, session deleted on the server | — |
 | `GET /api/auth/me` 🔒 | — | `200 {user}` | 401 |
+| `POST /api/auth/verify-email` | `{token}` from the e-mail link `/verify-email?token=…` | `200 {user}` (verified) | 400 `INVALID_TOKEN` (unknown, used or older than 48 h) |
+| `POST /api/auth/resend-verification` | `{login}` | `202` — always the same reply | 429 |
+| `POST /api/auth/forgot-password` | `{email}` | `202` — always the same reply, whether or not the address exists | 400, 429 |
+| `POST /api/auth/reset-password` | `{token, password}` from the link `/reset-password?token=…` | `204` — **all devices are logged out**; the e-mail counts as verified | 400 `INVALID_TOKEN` (unknown, used or older than 1 h) |
 
 Rules: username 3–30 characters (letters, digits, `.`, `-`, `_`), unique ignoring case; e-mail unique ignoring case;
 password 8 characters to 72 bytes.
+
+**E-mails sent on events:** registration → verification link (48 h); `resend-verification` → a new link (older links stop
+working); `forgot-password` → reset link (1 h, single use); e-mail change → verification link to the new address and a
+warning to the old one. E-mails are sent in the background; if the mail server is down the request still succeeds and
+the error is logged. Rate limit for every route that sends e-mail: 10 per hour per IP (shared).
 
 `user` = `{id, username, email, emailVerified, createdAt}` — never the password hash.
 
@@ -49,7 +58,7 @@ password 8 characters to 72 bytes.
 | Route | Body | Success | Errors |
 | --- | --- | --- | --- |
 | `PATCH /api/account/username` | `{username, currentPassword}` | `200 {user}` | 400, 401 `WRONG_PASSWORD`, 409 |
-| `PATCH /api/account/email` | `{email, currentPassword}` | `200 {user}` — the new address is unverified | 400, 401, 409 |
+| `PATCH /api/account/email` | `{email, currentPassword}` | `200 {user}` — the new address is unverified (the current session stays; the next login needs verification) | 400, 401, 409 |
 | `PATCH /api/account/password` | `{currentPassword, newPassword}` | `204` — **other devices are logged out**, this one stays | 400, 401 |
 
 ## Example (curl)
