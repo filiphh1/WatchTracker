@@ -1,9 +1,36 @@
-// Placeholder shell; replaced by the router and pages in the auth-UI stage.
+import { Route, Routes } from 'react-router';
+import { AppLayout } from './components/AppLayout';
+import { GuestOnly, RequireAuth } from './components/RequireAuth';
+import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
+import { LoginPage } from './pages/auth/LoginPage';
+import { RegisterPage } from './pages/auth/RegisterPage';
+import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
+import { VerifyEmailPage } from './pages/auth/VerifyEmailPage';
+import { HomePage, MoviesPage, NotFoundPage, ShowsPage } from './pages/Placeholders';
+import { ProfilePage } from './pages/ProfilePage';
+
+/** All routes. Providers (router, React Query) are added in main.tsx so tests can supply their own. */
 export function App() {
   return (
-    <main className="shell">
-      <h1>WatchTracker</h1>
-      <p>Track the movies and TV shows you watch.</p>
-    </main>
+    <Routes>
+      <Route element={<GuestOnly />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      </Route>
+      {/* Opened from e-mail links: work whether or not someone is logged in. */}
+      <Route path="/verify-email" element={<VerifyEmailPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
+
+      <Route element={<RequireAuth />}>
+        <Route element={<AppLayout />}>
+          <Route index element={<HomePage />} />
+          <Route path="/shows/*" element={<ShowsPage />} />
+          <Route path="/movies/*" element={<MoviesPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+        </Route>
+      </Route>
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
   );
 }

@@ -1,0 +1,139 @@
+import { changeEmailSchema, changePasswordSchema, changeUsernameSchema } from '@watchtracker/shared';
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import { useLogout, useMe, useUpdateAccount } from '../api/auth';
+import { Field, FormMessage } from '../components/Field';
+import { useForm } from '../lib/useForm';
+
+function UsernameForm({ current }: { current: string }) {
+  const form = useForm(changeUsernameSchema, { username: current, currentPassword: '' });
+  const update = useUpdateAccount<{ username: string; currentPassword: string }>('username');
+  const submit = form.onSubmit(async (data) => {
+    await update.mutateAsync(data);
+    form.setValues((v) => ({ ...v, currentPassword: '' }));
+  });
+  return (
+    <form onSubmit={submit} noValidate>
+      <Field label="New username" autoCapitalize="none" {...form.field('username')} />
+      <Field
+        label="Current password"
+        type="password"
+        autoComplete="current-password"
+        {...form.field('currentPassword')}
+      />
+      {form.formError && <FormMessage kind="error">{form.formError}</FormMessage>}
+      {update.isSuccess && <FormMessage kind="success">Username changed.</FormMessage>}
+      <button className="btn btn-primary" disabled={update.isPending}>
+        Change username
+      </button>
+    </form>
+  );
+}
+
+function EmailForm({ current }: { current: string }) {
+  const form = useForm(changeEmailSchema, { email: current, currentPassword: '' });
+  const update = useUpdateAccount<{ email: string; currentPassword: string }>('email');
+  const submit = form.onSubmit(async (data) => {
+    await update.mutateAsync(data);
+    form.setValues((v) => ({ ...v, currentPassword: '' }));
+  });
+  return (
+    <form onSubmit={submit} noValidate>
+      <Field label="New e-mail" type="email" autoCapitalize="none" {...form.field('email')} />
+      <Field
+        label="Current password"
+        type="password"
+        autoComplete="current-password"
+        {...form.field('currentPassword')}
+      />
+      {form.formError && <FormMessage kind="error">{form.formError}</FormMessage>}
+      {update.isSuccess && (
+        <FormMessage kind="success">
+          E-mail changed. Confirm the new address with the link we sent to it.
+        </FormMessage>
+      )}
+      <button className="btn btn-primary" disabled={update.isPending}>
+        Change e-mail
+      </button>
+    </form>
+  );
+}
+
+function PasswordForm() {
+  const form = useForm(changePasswordSchema, { currentPassword: '', newPassword: '' });
+  const update = useUpdateAccount<{ currentPassword: string; newPassword: string }>('password');
+  const submit = form.onSubmit(async (data) => {
+    await update.mutateAsync(data);
+    form.setValues({ currentPassword: '', newPassword: '' });
+  });
+  return (
+    <form onSubmit={submit} noValidate>
+      <Field
+        label="Current password"
+        type="password"
+        autoComplete="current-password"
+        {...form.field('currentPassword')}
+      />
+      <Field
+        label="New password"
+        type="password"
+        autoComplete="new-password"
+        {...form.field('newPassword')}
+      />
+      {form.formError && <FormMessage kind="error">{form.formError}</FormMessage>}
+      {update.isSuccess && (
+        <FormMessage kind="success">Password changed. Your other devices have been logged out.</FormMessage>
+      )}
+      <button className="btn btn-primary" disabled={update.isPending}>
+        Change password
+      </button>
+    </form>
+  );
+}
+
+/** Profile: account details and settings in collapsible sections. */
+export function ProfilePage() {
+  const { data: user } = useMe();
+  const logout = useLogout();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState<string | null>(null);
+  if (!user) return null;
+
+  const section = (id: string, title: string, body: React.ReactNode) => (
+    <details className="card" open={open === id} onToggle={(e) => e.currentTarget.open && setOpen(id)}>
+      <summary>{title}</summary>
+      <div className="card-body">{body}</div>
+    </details>
+  );
+
+  return (
+    <div className="page">
+      <h1>Profile</h1>
+      <div className="card profile-head">
+        <div className="avatar" aria-hidden="true">
+          {user.username.slice(0, 1).toUpperCase()}
+        </div>
+        <div>
+          <p className="profile-name">{user.username}</p>
+          <p className="muted">
+            {user.email} {user.emailVerified ? '· verified' : '· not verified'}
+          </p>
+        </div>
+      </div>
+
+      {section('username', 'Change username', <UsernameForm current={user.username} />)}
+      {section('email', 'Change e-mail', <EmailForm current={user.email} />)}
+      {section('password', 'Change password', <PasswordForm />)}
+
+      <button
+        className="btn btn-danger"
+        disabled={logout.isPending}
+        onClick={() => logout.mutate(undefined, { onSettled: () => navigate('/login', { replace: true }) })}
+      >
+        Log out
+      </button>
+
+      <p className="tmdb-notice">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+    </div>
+  );
+}
