@@ -61,6 +61,28 @@ the error is logged. Rate limit for every route that sends e-mail: 10 per hour p
 | `PATCH /api/account/email` | `{email, currentPassword}` | `200 {user}` — the new address is unverified (the current session stays; the next login needs verification) | 400, 401, 409 |
 | `PATCH /api/account/password` | `{currentPassword, newPassword}` | `204` — **other devices are logged out**, this one stays | 400, 401 |
 
+## Catalogue 🔒
+
+All catalogue data comes from TMDB **through the server** (the browser never talks to TMDB except to load poster images
+from `https://image.tmdb.org`). Responses are cached on the server (search 6 h, details and seasons 12 h, collections
+7 days); at most 6 TMDB requests run at once; each has a 10 s timeout and one retry on 429/5xx.
+Limit: 120 requests per minute per user.
+
+| Route | Reply |
+| --- | --- |
+| `GET /api/catalog/search?q=text&page=1` | `{page, totalPages, results: [TitleSummary]}` — movies and shows only |
+| `GET /api/catalog/title/:mediaType/:tmdbId` | `TitleDetails` (`mediaType` = `movie` or `tv`) |
+| `GET /api/catalog/tv/:tmdbId/season/:n` | `Season` with its episodes (`n` ≥ 1; specials are not offered) |
+| `GET /api/catalog/tv/:tmdbId/seasons` | `[Season]` — every season with episodes in one call |
+| `GET /api/catalog/collection/:id` | `{id, name, parts: [{tmdbId, title, posterPath, releaseDate}]}` oldest first |
+
+* `TitleSummary` = `{tmdbId, mediaType, title, year, posterPath, overview, genreIds, originalLanguage, rating}`
+* `TitleDetails` = `TitleSummary` + `{backdropPath, releaseDate, genres, runtime, trailerKey, status, collection, seasons,
+  nextEpisode, lastEpisode}`. Trailer: `https://www.youtube.com/watch?v={trailerKey}`. Posters:
+  `https://image.tmdb.org/t/p/w342{posterPath}`.
+* Errors: `404` unknown title · `502 TMDB_UNAVAILABLE` (TMDB slow/down) · `503 TMDB_NOT_CONFIGURED` (no or invalid key).
+* TMDB credential: either the 32-character v3 **API Key** or the long v4 **API Read Access Token** works in `TMDB_API_KEY`.
+
 ## Example (curl)
 
 ```bash

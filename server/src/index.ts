@@ -40,10 +40,11 @@ async function main(): Promise<void> {
   const devFrontend = config.env === 'development' ? await createDevFrontend(server) : undefined;
   const ctx = buildContext(config, db);
   const app = createApp({ ctx, devFrontend });
-  // Remove expired login sessions and old e-mail tokens at start-up and once a day.
+  // Remove expired login sessions, old e-mail tokens and long-expired TMDB cache rows at start-up and once a day.
   const cleanUp = () => {
     ctx.auth.deleteExpiredSessions();
     ctx.accountMail.deleteOldTokens();
+    ctx.repos.cache.deleteExpiredBefore(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString());
   };
   cleanUp();
   setInterval(cleanUp, 24 * 60 * 60 * 1000).unref();

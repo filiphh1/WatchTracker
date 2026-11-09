@@ -11,6 +11,7 @@ import { DEFAULT_RATE_LIMITS, loadSession, sameOriginOnly, type RateLimits } fro
 import { logger } from './logger.js';
 import { accountRoutes } from './routes/account-routes.js';
 import { authRoutes } from './routes/auth-routes.js';
+import { catalogRoutes } from './routes/catalog-routes.js';
 
 export const APP_VERSION = '0.1.0';
 
@@ -64,6 +65,7 @@ export function createApp({ ctx, rateLimits = DEFAULT_RATE_LIMITS, devFrontend }
   api.use(loadSession(ctx.auth));
   api.use('/auth', authRoutes(ctx, rateLimits));
   api.use('/account', accountRoutes(ctx));
+  api.use('/catalog', catalogRoutes(ctx, rateLimits));
   // Unknown API routes answer JSON 404 instead of falling through to the web app.
   api.use((_req, res) => {
     res.status(404).json({ error: 'Not found', code: 'NOT_FOUND' } satisfies ApiError);

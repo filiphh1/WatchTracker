@@ -6,11 +6,17 @@ import { z } from 'zod';
 
 const PLACEHOLDER = /^(replace_me.*|your_.*_here)$/;
 
-/** Treats empty strings and the placeholders from .env.example as "not set". */
+/**
+ * Treats empty strings and the placeholders from .env.example as "not set". Surrounding spaces and
+ * quotes (easy to paste by accident) are removed.
+ */
 const optionalSecret = z
   .string()
   .optional()
-  .transform((v) => (v === undefined || v.trim() === '' || PLACEHOLDER.test(v) ? undefined : v));
+  .transform((raw) => {
+    const v = raw?.trim().replace(/^(["'])(.*)\1$/, '$2');
+    return v === undefined || v === '' || PLACEHOLDER.test(v) ? undefined : v;
+  });
 
 const bool = (fallback: boolean) =>
   z

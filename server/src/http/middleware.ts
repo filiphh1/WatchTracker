@@ -60,9 +60,11 @@ export interface RateLimits {
   login: number;
   /** Registrations and e-mail requests (verification resend, password reset) per IP per hour. */
   account: number;
+  /** Catalogue (TMDB) requests per user per minute. */
+  catalog: number;
 }
 
-export const DEFAULT_RATE_LIMITS: RateLimits = { login: 10, account: 10 };
+export const DEFAULT_RATE_LIMITS: RateLimits = { login: 10, account: 10, catalog: 120 };
 
 export function limiter(limit: number, windowMs: number, opts: { onlyFailures?: boolean } = {}) {
   return rateLimit({
