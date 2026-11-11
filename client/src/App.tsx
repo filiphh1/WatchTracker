@@ -6,8 +6,10 @@ import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
 import { VerifyEmailPage } from './pages/auth/VerifyEmailPage';
-import { HomePage, MoviesPage, NotFoundPage, ShowsPage } from './pages/Placeholders';
+import { HomePage } from './pages/HomePage';
+import { MoviesPage, NotFoundPage, ShowsPage } from './pages/Placeholders';
 import { ProfilePage } from './pages/ProfilePage';
+import { TitlePage } from './pages/TitlePage';
 
 /** All routes. Providers (router, React Query) are added in main.tsx so tests can supply their own. */
 export function App() {
@@ -28,6 +30,7 @@ export function App() {
           <Route path="/shows/*" element={<ShowsPage />} />
           <Route path="/movies/*" element={<MoviesPage />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/title/:mediaType/:tmdbId" element={<TitlePage />} />
         </Route>
       </Route>
       <Route path="*" element={<NotFoundPage />} />

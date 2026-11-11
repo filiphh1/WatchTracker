@@ -1,13 +1,4 @@
 // Temporary pages; each is replaced by its real feature in a later stage.
-export function HomePage() {
-  return (
-    <div className="page">
-      <h1>Home</h1>
-      <p className="muted">Search and recommendations arrive in the next stages.</p>
-    </div>
-  );
-}
-
 export function ShowsPage() {
   return (
     <div className="page">
