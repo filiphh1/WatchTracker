@@ -83,6 +83,23 @@ Limit: 120 requests per minute per user.
 * Errors: `404` unknown title · `502 TMDB_UNAVAILABLE` (TMDB slow/down) · `503 TMDB_NOT_CONFIGURED` (no or invalid key).
 * TMDB credential: either the 32-character v3 **API Key** or the long v4 **API Read Access Token** works in `TMDB_API_KEY`.
 
+## Tracking 🔒
+
+A tracked title is identified by **(user, `tmdbId`, `mediaType`)** — TMDB movie and show ids overlap. `:id` below is
+WatchTracker's own id from the replies, not the TMDB id. Every `:id` route answers `404` for items of other users.
+
+| Route | Body | Reply |
+| --- | --- | --- |
+| `GET /api/tracking?mediaType=&status=` | — | `[TrackedItem]` — Watched: most recently **finished** first; Watch List: most recently added first |
+| `GET /api/tracking/lookup/:mediaType/:tmdbId` | — | `{item: TrackedItem \| null}` (detail page state) |
+| `POST /api/tracking` | `{tmdbId, mediaType}` | `201 TrackedItem` on the Watch List · 404 unknown title · 409 already tracked · 502 TMDB down |
+| `GET /api/tracking/:id` | — | `TrackedItem` |
+| `PATCH /api/tracking/:id` | `{status: "watched" \| "watchlist"}` | `TrackedItem` — **movies only**; `watchedAt` is set when finished and cleared on undo. Shows: 400 (their status comes from episodes) |
+| `DELETE /api/tracking/:id` | — | `204` — also deletes the episode progress |
+
+`TrackedItem` = `{id, tmdbId, mediaType, title, posterPath, status, addedAt, watchedAt, genreIds, originalLanguage}`.
+Title, poster, genres and language are always taken from TMDB by the server; anything else in the request body is ignored.
+
 ## Example (curl)
 
 ```bash

@@ -1,6 +1,6 @@
 // Catalogue data as the WatchTracker API returns it (already cleaned up from TMDB's format).
 import { z } from 'zod';
-import type { MediaType } from './index.js';
+import type { MediaType } from './media.js';
 
 export const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p';
 

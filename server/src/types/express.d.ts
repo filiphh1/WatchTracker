@@ -7,6 +7,8 @@ declare global {
       user?: AuthUser;
       /** HMAC of the session token of this request (used by logout). */
       sessionId?: string;
+      /** Set by the ownItem middleware: a tracked item id that belongs to req.user. */
+      trackedItemId?: number;
     }
   }
 }

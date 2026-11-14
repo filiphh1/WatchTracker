@@ -6,12 +6,14 @@ import type { Config } from './config.js';
 import type { Db } from './db/connection.js';
 import { CacheRepository } from './repositories/cache-repository.js';
 import { EmailTokenRepository } from './repositories/email-token-repository.js';
+import { TrackingRepository } from './repositories/tracking-repository.js';
 import { SessionRepository } from './repositories/session-repository.js';
 import { UserRepository } from './repositories/user-repository.js';
 import { AccountMailService } from './services/account-mail-service.js';
 import { AuthService, type Clock } from './services/auth-service.js';
 import { CatalogService } from './services/catalog-service.js';
 import { PasswordHasher } from './services/password-hasher.js';
+import { TrackingService } from './services/tracking-service.js';
 
 export interface ContextOverrides {
   clock?: Clock;
@@ -28,6 +30,7 @@ export function buildContext(config: Config, db: Db, overrides: ContextOverrides
     sessions: new SessionRepository(db),
     emailTokens: new EmailTokenRepository(db),
     cache: new CacheRepository(db),
+    tracking: new TrackingRepository(db),
   };
   const passwordHasher = overrides.passwordHasher ?? new PasswordHasher(config.env === 'test' ? 4 : 12);
   const mailer = overrides.mailer ?? new SmtpMailer(config.smtp);
@@ -47,7 +50,8 @@ export function buildContext(config: Config, db: Db, overrides: ContextOverrides
     retryDelayMs: config.env === 'test' ? 0 : 1000,
   });
   const catalog = new CatalogService(tmdb);
-  return { config, db, clock, repos, mailer, auth, accountMail, tmdb, catalog };
+  const tracking = new TrackingService(repos.tracking, catalog, clock);
+  return { config, db, clock, repos, mailer, auth, accountMail, tmdb, catalog, tracking };
 }
 
 export type AppContext = ReturnType<typeof buildContext>;
