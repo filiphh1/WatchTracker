@@ -36,8 +36,10 @@ export function trackingRoutes(ctx: AppContext): Router {
   });
 
   r.post('/', async (req, res) => {
-    const { tmdbId, mediaType } = parse(addTrackingSchema, req.body);
-    res.status(201).json(await tracking.add(req.user!.id, mediaType, tmdbId));
+    const { tmdbId, mediaType, status } = parse(addTrackingSchema, req.body);
+    res
+      .status(201)
+      .json(await tracking.add(req.user!.id, mediaType, tmdbId, mediaType === 'movie' ? status : undefined));
   });
 
   r.get('/:id', ownItem(ctx), (req, res) => {

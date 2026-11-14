@@ -24,6 +24,8 @@ export interface TrackedItem {
 export const addTrackingSchema = z.object({
   tmdbId: z.number().int().min(1).max(2_000_000_000),
   mediaType: z.enum(MEDIA_TYPES),
+  /** Movies only (e.g. "undo remove" of a watched movie); a show's status always comes from its episodes. */
+  status: z.enum(TRACK_STATUSES).optional(),
 });
 
 export const setStatusSchema = z.object({ status: z.enum(TRACK_STATUSES) });
