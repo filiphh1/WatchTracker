@@ -427,3 +427,197 @@ h1 {
 .small {
   font-size: 0.85rem;
 }
+
+/* ---------- lists ---------- */
+.sub-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 3px;
+  margin-bottom: 1rem;
+}
+
+.sub-tabs a {
+  text-align: center;
+  padding: 0.5rem;
+  border-radius: 8px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.sub-tabs a.active {
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.swipe-row {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+
+.swipe-delete {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 88px;
+  border: none;
+  background: var(--danger);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+}
+
+.swipe-content {
+  position: relative;
+  background: var(--bg);
+  transition: transform 0.2s ease;
+  touch-action: pan-y; /* vertical scrolling stays native, horizontal moves are ours */
+}
+
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+}
+
+.list-row-link {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--text);
+  text-decoration: none;
+  min-width: 0;
+}
+
+.thumb {
+  width: 46px;
+  height: 69px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex: none;
+}
+
+.list-row-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.list-row-title {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-circle {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--muted);
+  background: transparent;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.status-circle.done {
+  background: var(--success);
+  border-color: var(--success);
+}
+
+.empty {
+  text-align: center;
+  padding: 2rem 1rem;
+}
+
+.btn-success {
+  background: var(--success);
+  border-color: var(--success);
+  color: #06210f;
+  font-weight: 600;
+}
+
+.link-danger {
+  background: none;
+  border: none;
+  color: var(--danger);
+  font: inherit;
+  padding: 0.4rem;
+  cursor: pointer;
+}
+
+.tracking-state {
+  margin: 0;
+  padding: 0.6rem 0;
+  font-weight: 600;
+}
+
+/* ---------- toast and dialog ---------- */
+.toast-area {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--tab-height) + env(safe-area-inset-bottom) + 0.75rem);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  background: #2b3040;
+  color: var(--text);
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  max-width: calc(100% - 2rem);
+}
+
+.toast button {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 30;
+}
+
+.dialog {
+  width: 100%;
+  max-width: 480px;
+  background: var(--surface);
+  border-radius: 16px 16px 0 0;
+  padding: 1.25rem 1rem calc(env(safe-area-inset-bottom) + 1rem);
+}
+
+.dialog h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}

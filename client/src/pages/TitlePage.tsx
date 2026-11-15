@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router';
 import { useCollection, useTitle } from '../api/catalog';
 import { FormMessage } from '../components/Field';
 import { PosterCard, PosterGrid } from '../components/PosterCard';
+import { TrackingActions } from '../components/TrackingActions';
 import { formatDate } from '../lib/dates';
 
 function CollectionRow({ title }: { title: TitleDetails }) {
@@ -110,6 +111,7 @@ export function TitlePage() {
       </div>
 
       <div className="title-actions">
+        <TrackingActions title={title} />
         {title.trailerKey ? (
           <a
             className="btn"

@@ -92,7 +92,7 @@ WatchTracker's own id from the replies, not the TMDB id. Every `:id` route answe
 | --- | --- | --- |
 | `GET /api/tracking?mediaType=&status=` | — | `[TrackedItem]` — Watched: most recently **finished** first; Watch List: most recently added first |
 | `GET /api/tracking/lookup/:mediaType/:tmdbId` | — | `{item: TrackedItem \| null}` (detail page state) |
-| `POST /api/tracking` | `{tmdbId, mediaType}` | `201 TrackedItem` on the Watch List · 404 unknown title · 409 already tracked · 502 TMDB down |
+| `POST /api/tracking` | `{tmdbId, mediaType, status?}` (`status` only for movies, e.g. to undo a removal) | `201 TrackedItem` (Watch List by default) · 404 unknown title · 409 already tracked · 502 TMDB down |
 | `GET /api/tracking/:id` | — | `TrackedItem` |
 | `PATCH /api/tracking/:id` | `{status: "watched" \| "watchlist"}` | `TrackedItem` — **movies only**; `watchedAt` is set when finished and cleared on undo. Shows: 400 (their status comes from episodes) |
 | `DELETE /api/tracking/:id` | — | `204` — also deletes the episode progress |

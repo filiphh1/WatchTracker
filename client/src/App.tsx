@@ -7,7 +7,8 @@ import { RegisterPage } from './pages/auth/RegisterPage';
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
 import { VerifyEmailPage } from './pages/auth/VerifyEmailPage';
 import { HomePage } from './pages/HomePage';
-import { MoviesPage, NotFoundPage, ShowsPage } from './pages/Placeholders';
+import { ListPage } from './pages/ListPage';
+import { NotFoundPage } from './pages/Placeholders';
 import { ProfilePage } from './pages/ProfilePage';
 import { TitlePage } from './pages/TitlePage';
 
@@ -27,8 +28,8 @@ export function App() {
       <Route element={<RequireAuth />}>
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
-          <Route path="/shows/*" element={<ShowsPage />} />
-          <Route path="/movies/*" element={<MoviesPage />} />
+          <Route path="/shows/*" element={<ListPage key="tv" mediaType="tv" />} />
+          <Route path="/movies/*" element={<ListPage key="movie" mediaType="movie" />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/title/:mediaType/:tmdbId" element={<TitlePage />} />
         </Route>
