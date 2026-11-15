@@ -1,6 +1,6 @@
 // Tracking: the user's lists.
 import { z } from 'zod';
-import type { EpisodeRef } from './catalog.js';
+import type { Episode, EpisodeRef } from './catalog.js';
 import { MEDIA_TYPES, TRACK_STATUSES, type MediaType, type TrackStatus } from './media.js';
 
 export interface TrackedItem {
@@ -29,6 +29,41 @@ export const addTrackingSchema = z.object({
 });
 
 export const setStatusSchema = z.object({ status: z.enum(TRACK_STATUSES) });
+
+/** Progress of one show, derived from its episode ticks. */
+export interface ShowProgress {
+  status: TrackStatus;
+  /** Episodes with an air date on or before today (specials excluded). */
+  airedCount: number;
+  /** Aired episodes that are ticked. */
+  watchedCount: number;
+  /** Aired episodes not ticked yet ("N episodes left"). */
+  remaining: number;
+  /** First episode with a date after today, if known. */
+  nextEpisode: EpisodeRef | null;
+}
+
+export interface EpisodeState extends Episode {
+  aired: boolean;
+  watched: boolean;
+}
+
+export interface SeasonState {
+  seasonNumber: number;
+  name: string;
+  airedCount: number;
+  watchedCount: number;
+  episodes: EpisodeState[];
+}
+
+/** Everything the episode list of a show needs, in one reply. */
+export interface EpisodesResponse {
+  item: TrackedItem;
+  progress: ShowProgress;
+  seasons: SeasonState[];
+}
+
+export const tickSchema = z.object({ watched: z.boolean() });
 
 export const listQuerySchema = z.object({
   mediaType: z.enum(MEDIA_TYPES).optional(),
