@@ -13,6 +13,7 @@ import { AccountMailService } from './services/account-mail-service.js';
 import { AuthService, type Clock } from './services/auth-service.js';
 import { CatalogService } from './services/catalog-service.js';
 import { PasswordHasher } from './services/password-hasher.js';
+import { ShowProgressService } from './services/show-progress-service.js';
 import { TrackingService } from './services/tracking-service.js';
 
 export interface ContextOverrides {
@@ -50,8 +51,9 @@ export function buildContext(config: Config, db: Db, overrides: ContextOverrides
     retryDelayMs: config.env === 'test' ? 0 : 1000,
   });
   const catalog = new CatalogService(tmdb);
-  const tracking = new TrackingService(repos.tracking, catalog, clock);
-  return { config, db, clock, repos, mailer, auth, accountMail, tmdb, catalog, tracking };
+  const showProgress = new ShowProgressService(repos.tracking, catalog, config.timeZone, clock);
+  const tracking = new TrackingService(repos.tracking, catalog, showProgress, clock);
+  return { config, db, clock, repos, mailer, auth, accountMail, tmdb, catalog, showProgress, tracking };
 }
 
 export type AppContext = ReturnType<typeof buildContext>;

@@ -2,6 +2,7 @@
 // data includes `user_id = ?`, so one user can never touch another user's rows.
 import type { MediaType, TrackStatus, TrackedItem } from '@watchtracker/shared';
 import type { Db } from '../db/connection.js';
+import type { EpisodeKey } from '../domain/show-progress.js';
 
 export interface TrackedRow {
   id: number;
@@ -37,11 +38,6 @@ export function toTrackedItem(r: TrackedRow): TrackedItem {
     genreIds,
     originalLanguage: r.original_language,
   };
-}
-
-export interface EpisodeKey {
-  season: number;
-  episode: number;
 }
 
 export class TrackingRepository {

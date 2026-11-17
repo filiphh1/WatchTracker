@@ -1,19 +1,39 @@
 // Manage lists — add a title, mark watched / undo, remove.
 import type { MediaType, TrackStatus, TrackedItem } from '@watchtracker/shared';
-import { badRequest, conflict, notFound } from '../http/errors.js';
+import { conflict, notFound } from '../http/errors.js';
 import { toTrackedItem, type TrackingRepository } from '../repositories/tracking-repository.js';
 import type { Clock } from './auth-service.js';
 import type { CatalogService } from './catalog-service.js';
+import type { ShowProgressService } from './show-progress-service.js';
 
 export class TrackingService {
   constructor(
     private readonly items: TrackingRepository,
     private readonly catalog: CatalogService,
+    private readonly progress: ShowProgressService,
     private readonly clock: Clock,
   ) {}
 
-  list(userId: number, filter: { mediaType?: MediaType; status?: TrackStatus }): TrackedItem[] {
-    return this.items.list(userId, filter).map(toTrackedItem);
+  /**
+   * A list. Shows are re-checked first (a new episode moves a watched show back to the watch list),
+   * get "episodes left", and the shows watch list is sorted by it — closest to finished first.
+   */
+  async list(
+    userId: number,
+    filter: { mediaType?: MediaType; status?: TrackStatus },
+  ): Promise<TrackedItem[]> {
+    const progress = filter.mediaType === 'movie' ? new Map() : await this.progress.refreshUser(userId);
+    const items = this.items.list(userId, filter).map((row) => {
+      const item = toTrackedItem(row);
+      if (row.media_type !== 'tv') return item;
+      const p = progress.get(row.id);
+      return { ...item, remaining: p?.remaining ?? null, nextEpisode: p?.nextEpisode ?? null };
+    });
+    if (filter.mediaType === 'tv' && filter.status === 'watchlist') {
+      // Unknown progress (TMDB unreachable) goes last; the sort is stable, so ties keep "newest added first".
+      items.sort((a, b) => (a.remaining ?? Infinity) - (b.remaining ?? Infinity));
+    }
+    return items;
   }
 
   /** The user's tracking state for one title (null if not tracked) — used by the detail page. */
@@ -58,12 +78,20 @@ export class TrackingService {
     }
   }
 
-  /** Movies: the user sets the status directly. (Shows are derived from episodes: see ShowProgressService.) */
-  setMovieStatus(userId: number, id: number, status: TrackStatus): TrackedItem {
+  /**
+   * Mark watched / undo. Movies: the status is set directly. Shows: the status is derived from the
+   * episodes, so "watched" ticks every aired episode and "watchlist" clears the ticks.
+   */
+  async setStatus(userId: number, id: number, status: TrackStatus): Promise<TrackedItem> {
     const row = this.items.findOwned(userId, id);
     if (!row) throw notFound();
-    if (row.media_type !== 'movie')
-      throw badRequest('A show is watched when its episodes are ticked; use the episode actions');
+    if (row.media_type === 'tv') {
+      const res =
+        status === 'watched'
+          ? await this.progress.markWatched(userId, id)
+          : await this.progress.unwatch(userId, id);
+      return { ...res.item, remaining: res.progress.remaining, nextEpisode: res.progress.nextEpisode };
+    }
     this.items.setStatus(userId, id, status, this.clock().toISOString());
     return this.get(userId, id);
   }

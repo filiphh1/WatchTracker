@@ -94,11 +94,29 @@ WatchTracker's own id from the replies, not the TMDB id. Every `:id` route answe
 | `GET /api/tracking/lookup/:mediaType/:tmdbId` | — | `{item: TrackedItem \| null}` (detail page state) |
 | `POST /api/tracking` | `{tmdbId, mediaType, status?}` (`status` only for movies, e.g. to undo a removal) | `201 TrackedItem` (Watch List by default) · 404 unknown title · 409 already tracked · 502 TMDB down |
 | `GET /api/tracking/:id` | — | `TrackedItem` |
-| `PATCH /api/tracking/:id` | `{status: "watched" \| "watchlist"}` | `TrackedItem` — **movies only**; `watchedAt` is set when finished and cleared on undo. Shows: 400 (their status comes from episodes) |
+| `PATCH /api/tracking/:id` | `{status: "watched" \| "watchlist"}` | `TrackedItem`. Movies: status set directly. **Shows: "watched" ticks every aired episode, "watchlist" clears all ticks** (so the undo sticks). `watchedAt` is set when finished and cleared when not |
 | `DELETE /api/tracking/:id` | — | `204` — also deletes the episode progress |
 
-`TrackedItem` = `{id, tmdbId, mediaType, title, posterPath, status, addedAt, watchedAt, genreIds, originalLanguage}`.
+`TrackedItem` = `{id, tmdbId, mediaType, title, posterPath, status, addedAt, watchedAt, genreIds, originalLanguage}`,
+plus for shows in lists `remaining` (aired episodes not ticked; `null` if TMDB could not be reached) and `nextEpisode`.
+The shows Watch List is sorted by `remaining`, fewest first. Listing shows re-checks their status first.
 Title, poster, genres and language are always taken from TMDB by the server; anything else in the request body is ignored.
+
+## Episodes 🔒
+
+**Rule:** an episode has *aired* when its air date is on or before today **in the server's `TZ`**; specials (season 0)
+never count. A show is **watched ⇔ at least one episode has aired and every aired episode is ticked**. The status is
+re-checked after every change, whenever lists are shown, and by the daily job.
+
+| Route | Body | Reply |
+| --- | --- | --- |
+| `GET /api/tracking/:id/episodes` | — | `EpisodesResponse` — all seasons and episodes with tick state, in one call |
+| `PUT /api/tracking/:id/seasons/:s/episodes/:e` | `{watched: boolean}` | `EpisodesResponse` · 400 not aired yet · 404 no such episode |
+| `PUT /api/tracking/:id/seasons/:s` | `{watched: boolean}` | `EpisodesResponse` — ticks the season's **aired** episodes, or unticks the whole season |
+
+`EpisodesResponse` = `{item: TrackedItem, progress: {status, airedCount, watchedCount, remaining, nextEpisode},
+seasons: [{seasonNumber, name, airedCount, watchedCount, episodes: [{episodeNumber, name, airDate, runtime, overview,
+aired, watched}]}]}`. Shows only (a movie answers 400).
 
 ## Example (curl)
 

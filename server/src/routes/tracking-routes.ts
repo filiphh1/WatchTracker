@@ -1,6 +1,7 @@
-// List routes. Every route needs a login; every `:id` route goes through `ownItem`, which answers 404
-// unless the tracked item belongs to the logged-in user (someone else's item looks exactly like a missing one).
-import { addTrackingSchema, listQuerySchema, setStatusSchema } from '@watchtracker/shared';
+// List and episode routes. Every route needs a login; every `:id` route goes through
+// `ownItem`, which answers 404 unless the tracked item belongs to the logged-in user
+// (someone else's item looks exactly like a missing one).
+import { addTrackingSchema, listQuerySchema, setStatusSchema, tickSchema } from '@watchtracker/shared';
 import { Router, type RequestHandler } from 'express';
 import { z } from 'zod';
 import type { AppContext } from '../context.js';
@@ -10,6 +11,9 @@ import { parse } from '../http/validate.js';
 
 const idSchema = z.coerce.number().int().min(1).max(Number.MAX_SAFE_INTEGER);
 const lookupParams = z.object({ mediaType: z.enum(['movie', 'tv']), tmdbId: idSchema });
+const seasonNumber = z.coerce.number().int().min(1).max(500);
+const seasonParam = z.object({ season: seasonNumber });
+const episodeParams = z.object({ season: seasonNumber, episode: z.coerce.number().int().min(1).max(10_000) });
 
 /** Ownership middleware: loads req.trackedItemId only for the owner's items. */
 export function ownItem(ctx: AppContext): RequestHandler {
@@ -22,12 +26,12 @@ export function ownItem(ctx: AppContext): RequestHandler {
 }
 
 export function trackingRoutes(ctx: AppContext): Router {
-  const { tracking } = ctx;
+  const { tracking, showProgress } = ctx;
   const r = Router();
   r.use(requireAuth);
 
-  r.get('/', (req, res) => {
-    res.json(tracking.list(req.user!.id, parse(listQuerySchema, req.query)));
+  r.get('/', async (req, res) => {
+    res.json(await tracking.list(req.user!.id, parse(listQuerySchema, req.query)));
   });
 
   r.get('/lookup/:mediaType/:tmdbId', (req, res) => {
@@ -46,14 +50,32 @@ export function trackingRoutes(ctx: AppContext): Router {
     res.json(tracking.get(req.user!.id, req.trackedItemId!));
   });
 
-  r.patch('/:id', ownItem(ctx), (req, res) => {
+  r.patch('/:id', ownItem(ctx), async (req, res) => {
     const { status } = parse(setStatusSchema, req.body);
-    res.json(tracking.setMovieStatus(req.user!.id, req.trackedItemId!, status));
+    res.json(await tracking.setStatus(req.user!.id, req.trackedItemId!, status));
   });
 
   r.delete('/:id', ownItem(ctx), (req, res) => {
     tracking.remove(req.user!.id, req.trackedItemId!);
     res.status(204).end();
+  });
+
+  // ---- Episodes and seasons of a tracked show ----
+
+  r.get('/:id/episodes', ownItem(ctx), async (req, res) => {
+    res.json(await showProgress.episodes(req.user!.id, req.trackedItemId!));
+  });
+
+  r.put('/:id/seasons/:season/episodes/:episode', ownItem(ctx), async (req, res) => {
+    const { season, episode } = parse(episodeParams, req.params);
+    const { watched } = parse(tickSchema, req.body);
+    res.json(await showProgress.setEpisode(req.user!.id, req.trackedItemId!, season, episode, watched));
+  });
+
+  r.put('/:id/seasons/:season', ownItem(ctx), async (req, res) => {
+    const { season } = parse(seasonParam, req.params);
+    const { watched } = parse(tickSchema, req.body);
+    res.json(await showProgress.setSeason(req.user!.id, req.trackedItemId!, season, watched));
   });
 
   return r;
