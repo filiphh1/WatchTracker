@@ -35,7 +35,7 @@ export function useAddTracking() {
   });
 }
 
-export function useSetMovieStatus() {
+export function useSetStatus() {
   const invalidate = useInvalidateTracking();
   return useMutation({
     mutationFn: ({ id, status }: { id: number; status: TrackStatus }) =>

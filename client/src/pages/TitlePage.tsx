@@ -1,6 +1,8 @@
 import { tmdbImage, type MediaType, type TitleDetails } from '@watchtracker/shared';
 import { useNavigate, useParams } from 'react-router';
 import { useCollection, useTitle } from '../api/catalog';
+import { useLookup } from '../api/tracking';
+import { EpisodesSection } from '../components/EpisodesSection';
 import { FormMessage } from '../components/Field';
 import { PosterCard, PosterGrid } from '../components/PosterCard';
 import { TrackingActions } from '../components/TrackingActions';
@@ -29,11 +31,19 @@ function CollectionRow({ title }: { title: TitleDetails }) {
   );
 }
 
+/** Tracked show: the full episode list. Not tracked: a short summary and a hint. */
+function ShowEpisodes({ title }: { title: TitleDetails }) {
+  const lookup = useLookup('tv', title.tmdbId);
+  if (lookup.data) return <EpisodesSection itemId={lookup.data.id} />;
+  return <ShowFacts title={title} />;
+}
+
 function ShowFacts({ title }: { title: TitleDetails }) {
   const episodes = title.seasons.reduce((n, s) => n + s.episodeCount, 0);
   return (
     <section className="detail-section">
       <h2>Episodes</h2>
+      <p className="muted small">Add the show to your list to tick episodes.</p>
       <p className="muted">
         {title.seasons.length} season{title.seasons.length === 1 ? '' : 's'} · {episodes} episodes
         {title.status ? ` · ${title.status}` : ''}
@@ -131,7 +141,7 @@ export function TitlePage() {
       {title.overview && <p className="overview">{title.overview}</p>}
 
       {title.mediaType === 'movie' && <CollectionRow title={title} />}
-      {title.mediaType === 'tv' && <ShowFacts title={title} />}
+      {title.mediaType === 'tv' && <ShowEpisodes title={title} />}
     </article>
   );
 }

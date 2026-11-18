@@ -2,7 +2,7 @@
 import { tmdbImage, type MediaType, type TrackStatus, type TrackedItem } from '@watchtracker/shared';
 import { useState } from 'react';
 import { Link, NavLink, useParams } from 'react-router';
-import { useAddTracking, useRemoveTracking, useSetMovieStatus, useTrackedList } from '../api/tracking';
+import { useAddTracking, useRemoveTracking, useSetStatus, useTrackedList } from '../api/tracking';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { FormMessage } from '../components/Field';
 import { SwipeList, SwipeRow } from '../components/SwipeRow';
@@ -10,20 +10,42 @@ import { useToast } from '../components/Toast';
 
 const LABELS: Record<MediaType, string> = { tv: 'Shows', movie: 'Movies' };
 
+/** Tap the empty circle to mark watched (a show: every aired episode); tap ✓ to undo. */
 function StatusCircle({ item }: { item: TrackedItem }) {
-  const setStatus = useSetMovieStatus();
-  if (item.mediaType !== 'movie') return null; // shows get their circle with episode tracking
+  const setStatus = useSetStatus();
+  const toast = useToast();
+  const [confirmUndo, setConfirmUndo] = useState(false);
   const watched = item.status === 'watched';
+  const change = (status: TrackStatus) =>
+    setStatus.mutate({ id: item.id, status }, { onError: (e) => toast({ message: e.message }) });
+
   return (
-    <button
-      className={`status-circle ${watched ? 'done' : ''}`}
-      aria-label={watched ? `Move ${item.title} back to the watch list` : `Mark ${item.title} as watched`}
-      aria-pressed={watched}
-      disabled={setStatus.isPending}
-      onClick={() => setStatus.mutate({ id: item.id, status: watched ? 'watchlist' : 'watched' })}
-    >
-      {watched ? '✓' : ''}
-    </button>
+    <>
+      <button
+        className={`status-circle ${watched ? 'done' : ''}`}
+        aria-label={watched ? `Move ${item.title} back to the watch list` : `Mark ${item.title} as watched`}
+        aria-pressed={watched}
+        disabled={setStatus.isPending}
+        onClick={() =>
+          watched ? (item.mediaType === 'tv' ? setConfirmUndo(true) : change('watchlist')) : change('watched')
+        }
+      >
+        {watched ? '✓' : ''}
+      </button>
+      {confirmUndo && (
+        <ConfirmDialog
+          title={`Move ${item.title} back to the watch list?`}
+          message="This unticks all of its episodes."
+          confirmLabel="Untick all episodes"
+          danger
+          onConfirm={() => {
+            setConfirmUndo(false);
+            change('watchlist');
+          }}
+          onCancel={() => setConfirmUndo(false)}
+        />
+      )}
+    </>
   );
 }
 
