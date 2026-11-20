@@ -3,6 +3,7 @@
 import crypto from 'node:crypto';
 import type { LoginInput, PublicUser, RegisterInput } from '@watchtracker/shared';
 import type { Config } from '../config.js';
+import { EventBus } from '../lib/event-bus.js';
 import { conflict, forbidden, HttpError, unauthorized } from '../http/errors.js';
 import type { SessionRepository } from '../repositories/session-repository.js';
 import { toPublicUser, type UserRepository } from '../repositories/user-repository.js';
@@ -21,6 +22,7 @@ export class AuthService {
     private readonly passwords: PasswordHasher,
     private readonly config: Pick<Config, 'sessionSecret' | 'allowSignup'>,
     private readonly clock: Clock,
+    private readonly events: EventBus = new EventBus(),
   ) {}
 
   /** HMAC of a session token: what the database stores and what identifies a session internally. */
@@ -78,8 +80,9 @@ export class AuthService {
     return { user: toPublicUser(row), sessionId };
   }
 
-  logout(sessionId: string): void {
+  logout(sessionId: string, userId: number): void {
     this.sessions.delete(sessionId);
+    this.events.publish({ type: 'sessions.revoked', userId });
   }
 
   async changeUsername(userId: number, username: string, currentPassword: string): Promise<PublicUser> {
@@ -87,6 +90,7 @@ export class AuthService {
     if (this.users.usernameTaken(username, userId))
       throw conflict('That username is taken', { username: 'That username is taken' });
     this.users.updateUsername(userId, username, this.clock().toISOString());
+    this.events.publish({ type: 'account.changed', userId });
     return toPublicUser(this.users.findById(userId)!);
   }
 
@@ -96,6 +100,7 @@ export class AuthService {
     if (this.users.emailTaken(email, userId))
       throw conflict('That e-mail is already registered', { email: 'That e-mail is already registered' });
     this.users.updateEmail(userId, email, this.clock().toISOString());
+    this.events.publish({ type: 'account.changed', userId });
     return toPublicUser(this.users.findById(userId)!);
   }
 
@@ -110,6 +115,7 @@ export class AuthService {
     const hash = await this.passwords.hash(newPassword);
     this.users.updatePasswordHash(userId, hash, this.clock().toISOString());
     this.sessions.deleteAllForUser(userId, keepSessionId);
+    this.events.publish({ type: 'sessions.revoked', userId });
   }
 
   deleteExpiredSessions(): number {

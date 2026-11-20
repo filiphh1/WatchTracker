@@ -5,6 +5,7 @@ import type { PublicUser } from '@watchtracker/shared';
 import type { Mailer, MailMessage } from '../adapters/mail/mailer.js';
 import { emailChangedNotice, passwordResetEmail, verificationEmail } from '../adapters/mail/templates.js';
 import { HttpError } from '../http/errors.js';
+import { EventBus } from '../lib/event-bus.js';
 import { logger } from '../logger.js';
 import type { EmailTokenRepository, TokenPurpose } from '../repositories/email-token-repository.js';
 import { toPublicUser, type UserRepository } from '../repositories/user-repository.js';
@@ -24,6 +25,7 @@ export class AccountMailService {
     private readonly mailer: Mailer,
     private readonly appUrl: string,
     private readonly clock: Clock,
+    private readonly events: EventBus = new EventBus(),
   ) {}
 
   static hashToken(token: string): string {
@@ -41,6 +43,7 @@ export class AccountMailService {
   verifyEmail(token: string): PublicUser {
     const row = this.consume(token, 'verify');
     this.users.markEmailVerified(row.user_id, this.now());
+    this.events.publish({ type: 'account.changed', userId: row.user_id });
     return toPublicUser(this.users.findById(row.user_id)!);
   }
 

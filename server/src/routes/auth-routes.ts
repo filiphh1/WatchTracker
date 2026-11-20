@@ -59,7 +59,7 @@ export function authRoutes({ auth, accountMail }: AppContext, limits: RateLimits
   });
 
   r.post('/logout', (req, res) => {
-    if (req.sessionId) auth.logout(req.sessionId);
+    if (req.sessionId) auth.logout(req.sessionId, req.user!.id);
     const { maxAge: _maxAge, ...opts } = sessionCookieOptions(req);
     res.clearCookie(SESSION_COOKIE, opts);
     res.status(204).end();

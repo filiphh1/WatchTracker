@@ -10,6 +10,7 @@ import { openDatabase } from './db/connection.js';
 import { migrate } from './db/migrate.js';
 import { createDevFrontend } from './dev-frontend.js';
 import { logger } from './logger.js';
+import { attachRealtime } from './realtime.js';
 
 async function main(): Promise<void> {
   let config;
@@ -49,6 +50,7 @@ async function main(): Promise<void> {
   cleanUp();
   setInterval(cleanUp, 24 * 60 * 60 * 1000).unref();
   server.on('request', app);
+  const io = attachRealtime(server, ctx);
 
   // 0.0.0.0 = IPv4 on all interfaces (the Docker health check uses 127.0.0.1).
   server.listen(config.port, '0.0.0.0', () => {
@@ -61,7 +63,8 @@ async function main(): Promise<void> {
 
   const shutdown = (signal: string) => {
     logger.info(`${signal} received, shutting down`);
-    server.close(() => {
+    // Closes the WebSocket connections and then the HTTP server itself.
+    void io.close(() => {
       db.close();
       process.exit(0);
     });

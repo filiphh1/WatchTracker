@@ -4,6 +4,7 @@ import { SmtpMailer, type Mailer } from './adapters/mail/mailer.js';
 import { TmdbClient } from './adapters/tmdb/tmdb-client.js';
 import type { Config } from './config.js';
 import type { Db } from './db/connection.js';
+import { EventBus } from './lib/event-bus.js';
 import { CacheRepository } from './repositories/cache-repository.js';
 import { EmailTokenRepository } from './repositories/email-token-repository.js';
 import { TrackingRepository } from './repositories/tracking-repository.js';
@@ -26,6 +27,8 @@ export interface ContextOverrides {
 
 export function buildContext(config: Config, db: Db, overrides: ContextOverrides = {}) {
   const clock = overrides.clock ?? (() => new Date());
+  // Observer: services publish domain events here; the real-time layer subscribes.
+  const events = new EventBus();
   const repos = {
     users: new UserRepository(db),
     sessions: new SessionRepository(db),
@@ -36,7 +39,7 @@ export function buildContext(config: Config, db: Db, overrides: ContextOverrides
   const passwordHasher = overrides.passwordHasher ?? new PasswordHasher(config.env === 'test' ? 4 : 12);
   const mailer = overrides.mailer ?? new SmtpMailer(config.smtp);
 
-  const auth = new AuthService(repos.users, repos.sessions, passwordHasher, config, clock);
+  const auth = new AuthService(repos.users, repos.sessions, passwordHasher, config, clock, events);
   const accountMail = new AccountMailService(
     repos.users,
     repos.emailTokens,
@@ -44,6 +47,7 @@ export function buildContext(config: Config, db: Db, overrides: ContextOverrides
     mailer,
     config.appUrl,
     clock,
+    events,
   );
   const tmdb = new TmdbClient(repos.cache, clock, {
     apiKey: config.tmdbApiKey,
@@ -51,9 +55,22 @@ export function buildContext(config: Config, db: Db, overrides: ContextOverrides
     retryDelayMs: config.env === 'test' ? 0 : 1000,
   });
   const catalog = new CatalogService(tmdb);
-  const showProgress = new ShowProgressService(repos.tracking, catalog, config.timeZone, clock);
-  const tracking = new TrackingService(repos.tracking, catalog, showProgress, clock);
-  return { config, db, clock, repos, mailer, auth, accountMail, tmdb, catalog, showProgress, tracking };
+  const showProgress = new ShowProgressService(repos.tracking, catalog, config.timeZone, clock, events);
+  const tracking = new TrackingService(repos.tracking, catalog, showProgress, clock, events);
+  return {
+    config,
+    db,
+    clock,
+    events,
+    repos,
+    mailer,
+    auth,
+    accountMail,
+    tmdb,
+    catalog,
+    showProgress,
+    tracking,
+  };
 }
 
 export type AppContext = ReturnType<typeof buildContext>;

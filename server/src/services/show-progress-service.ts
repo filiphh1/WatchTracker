@@ -10,6 +10,7 @@ import {
   type EpisodeKey,
 } from '../domain/show-progress.js';
 import { badRequest, notFound } from '../http/errors.js';
+import { EventBus } from '../lib/event-bus.js';
 import { logger } from '../logger.js';
 import {
   toTrackedItem,
@@ -25,6 +26,7 @@ export class ShowProgressService {
     private readonly catalog: CatalogService,
     private readonly timeZone: string,
     private readonly clock: Clock,
+    private readonly events: EventBus = new EventBus(),
   ) {}
 
   today(): string {
@@ -69,6 +71,7 @@ export class ShowProgressService {
       if (!isAired(ep.airDate, this.today())) throw badRequest('This episode has not aired yet');
     }
     this.items.setEpisodes(row.id, [{ season, episode }], watched, this.now());
+    this.changed(userId, id);
     return this.episodes(userId, id);
   }
 
@@ -82,6 +85,7 @@ export class ShowProgressService {
       ? airedEpisodes([s], this.today())
       : s.episodes.map((e) => ({ season, episode: e.episodeNumber }));
     this.items.setEpisodes(row.id, episodes, watched, this.now());
+    this.changed(userId, id);
     return this.episodes(userId, id);
   }
 
@@ -91,6 +95,7 @@ export class ShowProgressService {
     const aired = airedEpisodes(await this.catalog.allSeasons(row.tmdb_id), this.today());
     if (aired.length === 0) throw badRequest('No episode of this show has aired yet');
     this.items.setEpisodes(row.id, aired, true, this.now());
+    this.changed(userId, id);
     return this.episodes(userId, id);
   }
 
@@ -101,6 +106,7 @@ export class ShowProgressService {
   async unwatch(userId: number, id: number) {
     const row = this.ownShow(userId, id);
     this.items.clearEpisodes(row.id);
+    this.changed(userId, id);
     return this.episodes(userId, id);
   }
 
@@ -144,8 +150,10 @@ export class ShowProgressService {
 
   /** Saves the derived status if it differs from the stored one. */
   private apply(row: TrackedRow, progress: ShowProgress): ShowProgress {
-    if (row.status !== progress.status)
+    if (row.status !== progress.status) {
       this.items.setStatus(row.user_id, row.id, progress.status, this.now());
+      this.changed(row.user_id, row.id); // e.g. a new episode aired: the user's devices update
+    }
     return progress;
   }
 
@@ -154,6 +162,10 @@ export class ShowProgressService {
     if (!row) throw notFound();
     if (row.media_type !== 'tv') throw badRequest('Only shows have episodes');
     return row;
+  }
+
+  private changed(userId: number, itemId: number): void {
+    this.events.publish({ type: 'tracking.changed', userId, itemId });
   }
 
   private now(): string {

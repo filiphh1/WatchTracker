@@ -1,6 +1,7 @@
 // Manage lists — add a title, mark watched / undo, remove.
 import type { MediaType, TrackStatus, TrackedItem } from '@watchtracker/shared';
 import { conflict, notFound } from '../http/errors.js';
+import { EventBus } from '../lib/event-bus.js';
 import { toTrackedItem, type TrackingRepository } from '../repositories/tracking-repository.js';
 import type { Clock } from './auth-service.js';
 import type { CatalogService } from './catalog-service.js';
@@ -12,6 +13,7 @@ export class TrackingService {
     private readonly catalog: CatalogService,
     private readonly progress: ShowProgressService,
     private readonly clock: Clock,
+    private readonly events: EventBus = new EventBus(),
   ) {}
 
   /**
@@ -57,7 +59,7 @@ export class TrackingService {
       throw conflict('This title is already on your lists');
     const details = await this.catalog.details(mediaType, tmdbId); // 404 if TMDB does not know it
     try {
-      return toTrackedItem(
+      const item = toTrackedItem(
         this.items.insert({
           userId,
           tmdbId,
@@ -70,6 +72,8 @@ export class TrackingService {
           now: this.clock().toISOString(),
         }),
       );
+      this.events.publish({ type: 'tracking.changed', userId, itemId: item.id });
+      return item;
     } catch (err) {
       // Two devices adding the same title at the same moment: the UNIQUE constraint decides.
       if (err instanceof Error && /UNIQUE/.test(err.message))
@@ -93,11 +97,13 @@ export class TrackingService {
       return { ...res.item, remaining: res.progress.remaining, nextEpisode: res.progress.nextEpisode };
     }
     this.items.setStatus(userId, id, status, this.clock().toISOString());
+    this.events.publish({ type: 'tracking.changed', userId, itemId: id });
     return this.get(userId, id);
   }
 
   /** Removes the title and (by cascade) its episode progress. */
   remove(userId: number, id: number): void {
     if (!this.items.delete(userId, id)) throw notFound();
+    this.events.publish({ type: 'tracking.changed', userId, itemId: id });
   }
 }
