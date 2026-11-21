@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router';
+import { useRealtime } from '../lib/realtime';
 import { ToastProvider } from './Toast';
 
 const tabs = [
@@ -10,9 +11,15 @@ const tabs = [
 
 /** Logged-in layout: page content plus the bottom tab bar (mobile-first, iPhone safe areas). */
 export function AppLayout() {
+  const connection = useRealtime();
   return (
     <ToastProvider>
       <div className="app">
+        {connection === 'reconnecting' && (
+          <div className="connection-banner" role="status">
+            Connection lost — reconnecting…
+          </div>
+        )}
         <main className="app-main">
           <Outlet />
         </main>

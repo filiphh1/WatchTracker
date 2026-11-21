@@ -1,7 +1,7 @@
 // React Query hooks for the logged-in user. The server is the source of truth: the ['me'] query
 // holds the current user (or null), and login/logout simply update or clear it.
 import type { LoginInput, PublicUser, RegisterInput } from '@watchtracker/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { ApiRequestError, get, patch, post } from './client';
 
 export const meKey = ['me'] as const;
@@ -21,6 +21,15 @@ export function useMe() {
   });
 }
 
+/**
+ * Logged out (here or elsewhere): mark "no user" first, so the route guards send the page to /login,
+ * then drop every other cached answer of the previous user.
+ */
+export function forgetUser(qc: QueryClient) {
+  qc.setQueryData(meKey, null);
+  qc.removeQueries({ predicate: (q) => q.queryKey[0] !== meKey[0] });
+}
+
 export function useLogin() {
   const qc = useQueryClient();
   return useMutation({
@@ -33,10 +42,7 @@ export function useLogout() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: () => post('/api/auth/logout'),
-    onSettled: () => {
-      qc.clear(); // forget every cached list of the previous user
-      qc.setQueryData(meKey, null);
-    },
+    onSettled: () => forgetUser(qc),
   });
 }
 

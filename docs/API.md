@@ -118,6 +118,20 @@ re-checked after every change, whenever lists are shown, and by the daily job.
 seasons: [{seasonNumber, name, airedCount, watchedCount, episodes: [{episodeNumber, name, airDate, runtime, overview,
 aired, watched}]}]}`. Shows only (a movie answers 400).
 
+## Real-time sync 🔒
+
+Socket.IO on the same port, path `/socket.io`. The handshake must carry a valid `wt_session` cookie (otherwise
+`connect_error: unauthorized`) and, from a browser, come from the app's own origin. Each connection joins the room of its
+user, so messages only ever reach that user's own devices.
+
+| Server → client event | Payload | Meaning |
+| --- | --- | --- |
+| `change` | `{scope: "tracking", itemId?}` | a title was added, changed (status, episodes) or removed → re-fetch lists/episodes |
+| `change` | `{scope: "account"}` | username, e-mail or verification changed → re-fetch `/api/auth/me` |
+| `session-ended` | — | this login session was ended (logout, password change/reset); the server then disconnects |
+
+Messages contain no data on purpose: clients re-fetch from the API, which stays the single source of truth.
+
 ## Example (curl)
 
 ```bash
