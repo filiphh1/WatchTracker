@@ -54,6 +54,8 @@ export interface PublicUser {
   email: string;
   emailVerified: boolean;
   createdAt: string;
+  /** URL of the uploaded profile picture (served only to its owner), or null. */
+  avatarUrl: string | null;
 }
 
 /** Error body of every failed API call. `fields` holds per-field validation messages. */

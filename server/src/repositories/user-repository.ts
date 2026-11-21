@@ -8,6 +8,7 @@ export interface UserRow {
   email: string;
   password_hash: string;
   email_verified_at: string | null;
+  avatar_key: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -22,6 +23,7 @@ export function toPublicUser(row: UserRow): PublicUser {
     email: row.email,
     emailVerified: row.email_verified_at !== null,
     createdAt: row.created_at,
+    avatarUrl: row.avatar_key ? `/api/media/${row.avatar_key}` : null,
   };
 }
 
@@ -68,6 +70,13 @@ export class UserRepository {
 
   updatePasswordHash(id: number, hash: string, now: string): void {
     this.db.prepare('UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?').run(hash, now, id);
+  }
+
+  /** Stores the new avatar key and returns the previous one (so its file can be deleted). */
+  setAvatarKey(id: number, key: string | null, now: string): string | null {
+    const old = this.findById(id)?.avatar_key ?? null;
+    this.db.prepare('UPDATE users SET avatar_key = ?, updated_at = ? WHERE id = ?').run(key, now, id);
+    return old;
   }
 
   markEmailVerified(id: number, now: string): void {

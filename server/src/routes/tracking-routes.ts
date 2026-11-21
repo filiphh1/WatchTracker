@@ -55,8 +55,8 @@ export function trackingRoutes(ctx: AppContext): Router {
     res.json(await tracking.setStatus(req.user!.id, req.trackedItemId!, status));
   });
 
-  r.delete('/:id', ownItem(ctx), (req, res) => {
-    tracking.remove(req.user!.id, req.trackedItemId!);
+  r.delete('/:id', ownItem(ctx), async (req, res) => {
+    await ctx.mediaService.discard(tracking.remove(req.user!.id, req.trackedItemId!));
     res.status(204).end();
   });
 

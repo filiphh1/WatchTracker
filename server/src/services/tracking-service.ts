@@ -102,8 +102,11 @@ export class TrackingService {
   }
 
   /** Removes the title and (by cascade) its episode progress. */
-  remove(userId: number, id: number): void {
+  /** Returns the key of the custom cover image (if any) so the caller can delete the file. */
+  remove(userId: number, id: number): string | null {
+    const coverKey = this.items.findOwned(userId, id)?.custom_cover_key ?? null;
     if (!this.items.delete(userId, id)) throw notFound();
     this.events.publish({ type: 'tracking.changed', userId, itemId: id });
+    return coverKey;
   }
 }

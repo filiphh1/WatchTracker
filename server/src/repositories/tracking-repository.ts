@@ -16,6 +16,7 @@ export interface TrackedRow {
   watched_at: string | null;
   genre_ids: string;
   original_language: string | null;
+  custom_cover_key: string | null;
 }
 
 export function toTrackedItem(r: TrackedRow): TrackedItem {
@@ -37,6 +38,7 @@ export function toTrackedItem(r: TrackedRow): TrackedItem {
     watchedAt: r.watched_at,
     genreIds,
     originalLanguage: r.original_language,
+    customCoverUrl: r.custom_cover_key ? `/api/media/${r.custom_cover_key}` : null,
   };
 }
 
@@ -123,6 +125,15 @@ export class TrackingRepository {
           WHERE id = ? AND user_id = ?`,
       )
       .run(status, now, status, id, userId);
+  }
+
+  /** Stores the new cover key and returns the previous one. */
+  setCoverKey(userId: number, id: number, key: string | null): string | null {
+    const old = this.findOwned(userId, id)?.custom_cover_key ?? null;
+    this.db
+      .prepare('UPDATE tracked_items SET custom_cover_key = ? WHERE id = ? AND user_id = ?')
+      .run(key, id, userId);
+    return old;
   }
 
   delete(userId: number, id: number): boolean {

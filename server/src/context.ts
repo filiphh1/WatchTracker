@@ -1,18 +1,21 @@
 // Composition root: creates every repository and service once and wires them together
 // (dependency injection by hand). Tests replace parts (clock, mailer, …) through `overrides`.
 import { SmtpMailer, type Mailer } from './adapters/mail/mailer.js';
+import { LocalDiskStorage, type StorageService } from './adapters/storage/storage.js';
 import { TmdbClient } from './adapters/tmdb/tmdb-client.js';
 import type { Config } from './config.js';
 import type { Db } from './db/connection.js';
 import { EventBus } from './lib/event-bus.js';
 import { CacheRepository } from './repositories/cache-repository.js';
 import { EmailTokenRepository } from './repositories/email-token-repository.js';
-import { TrackingRepository } from './repositories/tracking-repository.js';
+import { MediaRepository } from './repositories/media-repository.js';
 import { SessionRepository } from './repositories/session-repository.js';
+import { TrackingRepository } from './repositories/tracking-repository.js';
 import { UserRepository } from './repositories/user-repository.js';
 import { AccountMailService } from './services/account-mail-service.js';
 import { AuthService, type Clock } from './services/auth-service.js';
 import { CatalogService } from './services/catalog-service.js';
+import { MediaService } from './services/media-service.js';
 import { PasswordHasher } from './services/password-hasher.js';
 import { ShowProgressService } from './services/show-progress-service.js';
 import { TrackingService } from './services/tracking-service.js';
@@ -23,6 +26,7 @@ export interface ContextOverrides {
   mailer?: Mailer;
   /** Replaces the network call to TMDB (tests). */
   tmdbFetch?: typeof fetch;
+  storage?: StorageService;
 }
 
 export function buildContext(config: Config, db: Db, overrides: ContextOverrides = {}) {
@@ -35,9 +39,11 @@ export function buildContext(config: Config, db: Db, overrides: ContextOverrides
     emailTokens: new EmailTokenRepository(db),
     cache: new CacheRepository(db),
     tracking: new TrackingRepository(db),
+    media: new MediaRepository(db),
   };
   const passwordHasher = overrides.passwordHasher ?? new PasswordHasher(config.env === 'test' ? 4 : 12);
   const mailer = overrides.mailer ?? new SmtpMailer(config.smtp);
+  const storage = overrides.storage ?? new LocalDiskStorage(config.uploadsDir);
 
   const auth = new AuthService(repos.users, repos.sessions, passwordHasher, config, clock, events);
   const accountMail = new AccountMailService(
@@ -57,6 +63,7 @@ export function buildContext(config: Config, db: Db, overrides: ContextOverrides
   const catalog = new CatalogService(tmdb);
   const showProgress = new ShowProgressService(repos.tracking, catalog, config.timeZone, clock, events);
   const tracking = new TrackingService(repos.tracking, catalog, showProgress, clock, events);
+  const mediaService = new MediaService(storage, repos.media, repos.users, repos.tracking, clock, events);
   return {
     config,
     db,
@@ -64,12 +71,14 @@ export function buildContext(config: Config, db: Db, overrides: ContextOverrides
     events,
     repos,
     mailer,
+    storage,
     auth,
     accountMail,
     tmdb,
     catalog,
     showProgress,
     tracking,
+    mediaService,
   };
 }
 

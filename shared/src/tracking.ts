@@ -15,6 +15,8 @@ export interface TrackedItem {
   watchedAt: string | null;
   genreIds: number[];
   originalLanguage: string | null;
+  /** URL of the user's own cover image (served only to its owner), or null = use the TMDB poster. */
+  customCoverUrl: string | null;
   /** Shows only, filled in list views: aired episodes not yet ticked (null = unknown). */
   remaining?: number | null;
   /** Shows only: next episode with a known date. */
