@@ -59,6 +59,12 @@ async function main(): Promise<void> {
     );
     if (!config.tmdbApiKey) logger.warn('TMDB_API_KEY is not set: search and title details will not work');
     if (!config.vapid) logger.warn('VAPID keys are not set: push notifications are disabled');
+    // E-mail links use APP_URL. "https" there while this server speaks plain HTTP (and no proxy is in front,
+    // as in development) gives links that cannot open.
+    if (!config.https && !config.isProduction && config.appUrl.startsWith('https:'))
+      logger.warn(
+        `APP_URL starts with https:// but HTTPS=false: links in e-mails will not open. Use http://localhost:${config.port}`,
+      );
   });
 
   const shutdown = (signal: string) => {
