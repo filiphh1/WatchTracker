@@ -13,11 +13,12 @@ export function useTrackedList(mediaType: MediaType, status: TrackStatus) {
   });
 }
 
-export function useLookup(mediaType: MediaType, tmdbId: number) {
+export function useLookup(mediaType: MediaType, tmdbId: number, enabled = true) {
   return useQuery({
     queryKey: [...trackingKey, 'lookup', mediaType, tmdbId],
     queryFn: async () =>
       (await get<{ item: TrackedItem | null }>(`/api/tracking/lookup/${mediaType}/${tmdbId}`)).item,
+    enabled,
   });
 }
 

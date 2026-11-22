@@ -22,8 +22,9 @@ export async function api<T = unknown>(method: Method, path: string, body?: unkn
     res = await fetch(path, {
       method,
       credentials: 'same-origin',
-      headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      // FormData (file uploads) sets its own multipart Content-Type; everything else is JSON.
+      headers: body === undefined || body instanceof FormData ? {} : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),
     });
   } catch {
     throw new ApiRequestError(0, 'Cannot reach the server. Check your connection.', 'NETWORK');
@@ -47,3 +48,10 @@ export const post = <T>(path: string, body?: unknown) => api<T>('POST', path, bo
 export const patch = <T>(path: string, body: unknown) => api<T>('PATCH', path, body);
 export const put = <T>(path: string, body: unknown) => api<T>('PUT', path, body);
 export const del = <T>(path: string) => api<T>('DELETE', path);
+
+/** Uploads one image in the form field "image" (PUT). */
+export function uploadImage<T>(path: string, file: File) {
+  const form = new FormData();
+  form.append('image', file);
+  return api<T>('PUT', path, form);
+}

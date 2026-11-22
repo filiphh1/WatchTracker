@@ -50,7 +50,7 @@ function StatusCircle({ item }: { item: TrackedItem }) {
 }
 
 function ListRow({ item, onRemove }: { item: TrackedItem; onRemove: (item: TrackedItem) => void }) {
-  const thumb = tmdbImage(item.posterPath, 'w92');
+  const thumb = item.customCoverUrl ?? tmdbImage(item.posterPath, 'w92');
   const sub =
     item.mediaType === 'tv' && item.remaining != null && item.status === 'watchlist'
       ? `${item.remaining} episode${item.remaining === 1 ? '' : 's'} left`

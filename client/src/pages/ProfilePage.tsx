@@ -2,8 +2,41 @@ import { changeEmailSchema, changePasswordSchema, changeUsernameSchema } from '@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useLogout, useMe, useUpdateAccount } from '../api/auth';
+import { useAvatar } from '../api/media';
 import { Field, FormMessage } from '../components/Field';
+import { ImagePicker } from '../components/ImagePicker';
+import { useToast } from '../components/Toast';
 import { useForm } from '../lib/useForm';
+
+/** Upload or remove the profile picture. */
+function AvatarForm({ hasAvatar }: { hasAvatar: boolean }) {
+  const { upload, remove } = useAvatar();
+  const toast = useToast();
+  const onError = (e: Error) => toast({ message: e.message });
+  return (
+    <>
+      <p className="muted small">
+        JPEG, PNG or WebP, up to 5 MB. It is cropped to a square and only you can see it.
+      </p>
+      <ImagePicker
+        label={hasAvatar ? 'Choose a new picture' : 'Upload a picture'}
+        busy={upload.isPending}
+        onPick={(file) =>
+          upload.mutate(file, { onError, onSuccess: () => toast({ message: 'Profile picture updated' }) })
+        }
+      />
+      {hasAvatar && (
+        <button
+          className="link-danger"
+          disabled={remove.isPending}
+          onClick={() => remove.mutate(undefined, { onError })}
+        >
+          Remove picture
+        </button>
+      )}
+    </>
+  );
+}
 
 function UsernameForm({ current }: { current: string }) {
   const form = useForm(changeUsernameSchema, { username: current, currentPassword: '' });
@@ -110,8 +143,12 @@ export function ProfilePage() {
     <div className="page">
       <h1>Profile</h1>
       <div className="card profile-head">
-        <div className="avatar" aria-hidden="true">
-          {user.username.slice(0, 1).toUpperCase()}
+        <div className="avatar">
+          {user.avatarUrl ? (
+            <img src={user.avatarUrl} alt="Your profile picture" />
+          ) : (
+            <span aria-hidden="true">{user.username.slice(0, 1).toUpperCase()}</span>
+          )}
         </div>
         <div>
           <p className="profile-name">{user.username}</p>
@@ -121,6 +158,7 @@ export function ProfilePage() {
         </div>
       </div>
 
+      {section('avatar', 'Profile picture', <AvatarForm hasAvatar={!!user.avatarUrl} />)}
       {section('username', 'Change username', <UsernameForm current={user.username} />)}
       {section('email', 'Change e-mail', <EmailForm current={user.email} />)}
       {section('password', 'Change password', <PasswordForm />)}

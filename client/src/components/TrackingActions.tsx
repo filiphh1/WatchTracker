@@ -4,6 +4,7 @@ import type { TitleDetails } from '@watchtracker/shared';
 import { useState } from 'react';
 import { useAddTracking, useLookup, useRemoveTracking, useSetStatus } from '../api/tracking';
 import { ConfirmDialog } from './ConfirmDialog';
+import { CoverControls } from './CoverControls';
 import { useToast } from './Toast';
 
 export function TrackingActions({ title }: { title: TitleDetails }) {
@@ -59,6 +60,7 @@ export function TrackingActions({ title }: { title: TitleDetails }) {
   return (
     <>
       {main}
+      {item && <CoverControls item={item} />}
       {item && (
         <button className="link-danger" disabled={busy} onClick={() => setConfirmRemove(true)}>
           Remove from list

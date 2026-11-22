@@ -118,6 +118,24 @@ re-checked after every change, whenever lists are shown, and by the daily job.
 seasons: [{seasonNumber, name, airedCount, watchedCount, episodes: [{episodeNumber, name, airDate, runtime, overview,
 aired, watched}]}]}`. Shows only (a movie answers 400).
 
+## Images 🔒
+
+Uploads are `multipart/form-data` with **one** file in the field `image`: JPEG, PNG or WebP, at most **5 MB** and
+40 megapixels. The server checks the real file content (not the name), turns the image upright, resizes it, re-encodes
+it as WebP and **removes all metadata** (EXIF, GPS position). Files are stored under `DATA_DIR/uploads` with random names
+and are served **only to their owner**.
+
+| Route | Reply |
+| --- | --- |
+| `PUT /api/account/avatar` | `{user}` with `avatarUrl` — 256×256 square |
+| `DELETE /api/account/avatar` | `{user}` with `avatarUrl: null` |
+| `PUT /api/tracking/:id/cover` | `TrackedItem` with `customCoverUrl` — 500×750 (poster shape) |
+| `DELETE /api/tracking/:id/cover` | `TrackedItem` with `customCoverUrl: null` (back to the TMDB poster) |
+| `GET /api/media/:key` | the image (`image/webp`, `Cache-Control: private`) · 404 if it is not yours |
+
+Errors: `400` no file / wrong field · `413 TOO_LARGE` over 5 MB · `415 UNSUPPORTED_IMAGE` not a JPEG/PNG/WebP (or too many
+pixels) · `429` more than 60 uploads per hour. Replacing or removing an image, or removing the title, deletes the old file.
+
 ## Real-time sync 🔒
 
 Socket.IO on the same port, path `/socket.io`. The handshake must carry a valid `wt_session` cookie (otherwise

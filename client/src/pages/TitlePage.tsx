@@ -67,6 +67,7 @@ export function TitlePage() {
   const tmdbId = Number(params.tmdbId);
   const valid = (mediaType === 'movie' || mediaType === 'tv') && Number.isInteger(tmdbId) && tmdbId > 0;
   const { data: title, isPending, isError, error } = useTitle(mediaType, valid ? tmdbId : 0);
+  const tracked = useLookup(mediaType, tmdbId, valid).data;
 
   const back = (
     <button className="back-button" onClick={() => navigate(-1)} aria-label="Back">
@@ -96,7 +97,8 @@ export function TitlePage() {
       </div>
     );
 
-  const poster = tmdbImage(title.posterPath, 'w500');
+  // The user's own cover wins over the TMDB poster.
+  const poster = tracked?.customCoverUrl ?? tmdbImage(title.posterPath, 'w500');
   const meta = [
     title.year,
     title.rating ? `★ ${title.rating}` : null,
