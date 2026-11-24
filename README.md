@@ -6,6 +6,8 @@ Self-hostable tracker for the movies and TV shows you have **watched**, are **wa
 
 | Document | What it contains |
 | --- | --- |
+| [Installation](docs/INSTALL.md) | Docker, Raspberry Pi / Home Assistant OS, development |
+| [API reference](docs/API.md) | Every endpoint, with rules and errors |
 
 ## Development quick start
 
@@ -23,6 +25,8 @@ npm run dev                 # app + API + hot reload on http://localhost:3444
 | `npm run lint` / `npm run format` | ESLint / Prettier |
 | `npm run typecheck` | TypeScript checks |
 | `npm run build` then `npm start` | production build and start |
+
+**Deployment** (Docker, Raspberry Pi / Home Assistant OS, reverse proxy, e-mail settings): [docs/INSTALL.md](docs/INSTALL.md).
 
 ## Data source
 
