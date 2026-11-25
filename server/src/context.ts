@@ -1,6 +1,7 @@
 // Composition root: creates every repository and service once and wires them together
 // (dependency injection by hand). Tests replace parts (clock, mailer, …) through `overrides`.
 import { SmtpMailer, type Mailer } from './adapters/mail/mailer.js';
+import { WebPushChannel, webPushSender, type PushSender } from './adapters/push/push-channel.js';
 import { LocalDiskStorage, type StorageService } from './adapters/storage/storage.js';
 import { TmdbClient } from './adapters/tmdb/tmdb-client.js';
 import type { Config } from './config.js';
@@ -9,6 +10,7 @@ import { EventBus } from './lib/event-bus.js';
 import { CacheRepository } from './repositories/cache-repository.js';
 import { EmailTokenRepository } from './repositories/email-token-repository.js';
 import { MediaRepository } from './repositories/media-repository.js';
+import { NotificationRepository } from './repositories/notification-repository.js';
 import { SessionRepository } from './repositories/session-repository.js';
 import { TrackingRepository } from './repositories/tracking-repository.js';
 import { UserRepository } from './repositories/user-repository.js';
@@ -16,9 +18,11 @@ import { AccountMailService } from './services/account-mail-service.js';
 import { AuthService, type Clock } from './services/auth-service.js';
 import { CatalogService } from './services/catalog-service.js';
 import { MediaService } from './services/media-service.js';
+import { NotificationService } from './services/notification-service.js';
 import { PasswordHasher } from './services/password-hasher.js';
 import { ShowProgressService } from './services/show-progress-service.js';
 import { TrackingService } from './services/tracking-service.js';
+import { UpcomingService } from './services/upcoming-service.js';
 
 export interface ContextOverrides {
   clock?: Clock;
@@ -27,6 +31,8 @@ export interface ContextOverrides {
   /** Replaces the network call to TMDB (tests). */
   tmdbFetch?: typeof fetch;
   storage?: StorageService;
+  /** Replaces the real Web Push delivery (tests). */
+  pushSender?: PushSender;
 }
 
 export function buildContext(config: Config, db: Db, overrides: ContextOverrides = {}) {
@@ -40,6 +46,7 @@ export function buildContext(config: Config, db: Db, overrides: ContextOverrides
     cache: new CacheRepository(db),
     tracking: new TrackingRepository(db),
     media: new MediaRepository(db),
+    notifications: new NotificationRepository(db),
   };
   const passwordHasher = overrides.passwordHasher ?? new PasswordHasher(config.env === 'test' ? 4 : 12);
   const mailer = overrides.mailer ?? new SmtpMailer(config.smtp);
@@ -64,6 +71,18 @@ export function buildContext(config: Config, db: Db, overrides: ContextOverrides
   const showProgress = new ShowProgressService(repos.tracking, catalog, config.timeZone, clock, events);
   const tracking = new TrackingService(repos.tracking, catalog, showProgress, clock, events);
   const mediaService = new MediaService(storage, repos.media, repos.users, repos.tracking, clock, events);
+  const upcoming = new UpcomingService(repos.tracking, catalog, config.timeZone, clock);
+  // Strategy: Web Push is the delivery channel; without VAPID keys it is switched off.
+  const pushSender = overrides.pushSender ?? (config.vapid ? webPushSender(config.vapid) : undefined);
+  const push = new WebPushChannel(repos.notifications, pushSender);
+  const notifications = new NotificationService(
+    repos.notifications,
+    repos.tracking,
+    catalog,
+    push,
+    config.timeZone,
+    clock,
+  );
   return {
     config,
     db,
@@ -79,6 +98,9 @@ export function buildContext(config: Config, db: Db, overrides: ContextOverrides
     showProgress,
     tracking,
     mediaService,
+    upcoming,
+    push,
+    notifications,
   };
 }
 

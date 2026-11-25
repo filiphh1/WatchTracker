@@ -10,3 +10,4 @@ export * from './media.js';
 export * from './auth.js';
 export * from './catalog.js';
 export * from './tracking.js';
+export * from './notifications.js';

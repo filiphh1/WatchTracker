@@ -34,6 +34,11 @@ export function trackingRoutes(ctx: AppContext): Router {
     res.json(await tracking.list(req.user!.id, parse(listQuerySchema, req.query)));
   });
 
+  // Next episodes and releases (registered before "/:id" so "upcoming" is not taken for an id).
+  r.get('/upcoming', async (req, res) => {
+    res.json(await ctx.upcoming.forUser(req.user!.id));
+  });
+
   r.get('/lookup/:mediaType/:tmdbId', (req, res) => {
     const { mediaType, tmdbId } = parse(lookupParams, req.params);
     res.json({ item: tracking.lookup(req.user!.id, mediaType, tmdbId) });

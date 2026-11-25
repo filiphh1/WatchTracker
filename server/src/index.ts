@@ -11,6 +11,7 @@ import { migrate } from './db/migrate.js';
 import { createDevFrontend } from './dev-frontend.js';
 import { logger } from './logger.js';
 import { attachRealtime } from './realtime.js';
+import { startScheduler } from './scheduler.js';
 
 async function main(): Promise<void> {
   let config;
@@ -41,16 +42,10 @@ async function main(): Promise<void> {
   const devFrontend = config.env === 'development' ? await createDevFrontend(server) : undefined;
   const ctx = buildContext(config, db);
   const app = createApp({ ctx, devFrontend });
-  // Remove expired login sessions, old e-mail tokens and long-expired TMDB cache rows at start-up and once a day.
-  const cleanUp = () => {
-    ctx.auth.deleteExpiredSessions();
-    ctx.accountMail.deleteOldTokens();
-    ctx.repos.cache.deleteExpiredBefore(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString());
-  };
-  cleanUp();
-  setInterval(cleanUp, 24 * 60 * 60 * 1000).unref();
   server.on('request', app);
   const io = attachRealtime(server, ctx);
+  // Notifications every hour; status re-check and clean-up every night (and both shortly after start).
+  const stopScheduler = startScheduler(ctx);
 
   // 0.0.0.0 = IPv4 on all interfaces (the Docker health check uses 127.0.0.1).
   server.listen(config.port, '0.0.0.0', () => {
@@ -69,6 +64,7 @@ async function main(): Promise<void> {
 
   const shutdown = (signal: string) => {
     logger.info(`${signal} received, shutting down`);
+    stopScheduler();
     // Closes the WebSocket connections and then the HTTP server itself.
     void io.close(() => {
       db.close();
