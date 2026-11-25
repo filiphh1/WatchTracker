@@ -118,6 +118,26 @@ re-checked after every change, whenever lists are shown, and by the daily job.
 seasons: [{seasonNumber, name, airedCount, watchedCount, episodes: [{episodeNumber, name, airDate, runtime, overview,
 aired, watched}]}]}`. Shows only (a movie answers 400).
 
+## Upcoming and notifications 🔒
+
+| Route | Body | Reply |
+| --- | --- | --- |
+| `GET /api/tracking/upcoming` | — | `{shows: [{item, episode, daysUntil}], movies: [{item, releaseDate, daysUntil}]}` — every tracked show (watched or not) with an episode dated today or later; watch-list movies releasing today or later; soonest first |
+| `GET /api/push/vapid-public-key` | — | `{publicKey}` · 503 `PUSH_NOT_CONFIGURED` without VAPID keys |
+| `POST /api/push/subscriptions` | browser `PushSubscription.toJSON()`: `{endpoint, keys: {p256dh, auth}}` | `201` · 400 if the endpoint is not a known push service (Apple, Google, Mozilla, Microsoft) |
+| `DELETE /api/push/subscriptions` | `{endpoint}` | `204` — only your own device |
+| `POST /api/push/test` | — | `{delivered}` — a test to your own devices only |
+| `GET /api/push/settings` | — | `{episodes, releases, weeklyDigest, devices, pushAvailable}` |
+| `PATCH /api/push/settings` | any of `{episodes, releases, weeklyDigest}` (booleans) | the settings |
+
+**When notifications are sent.** A scheduled job runs every hour (minute 5, in `TZ`) and 30 s after start-up. For each
+user with a device it sends *"New episode: Title — S2E4 · Name"* for a tracked show's episode that aired today or in the
+last 2 days (catch-up after downtime), and *"Now released: Title"* for a watch-list movie — but never for something
+dated before the title was added. Each event is recorded in `notified_events` **before** sending, so it goes out once
+at most; if no device could be reached the record is removed and the next run tries again. Devices the push service
+reports as gone (404/410) are deleted. Every night at 03:30 all shows are re-checked (status rule) and old data is
+cleaned up.
+
 ## Images 🔒
 
 Uploads are `multipart/form-data` with **one** file in the field `image`: JPEG, PNG or WebP, at most **5 MB** and

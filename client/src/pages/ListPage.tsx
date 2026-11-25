@@ -7,6 +7,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { FormMessage } from '../components/Field';
 import { SwipeList, SwipeRow } from '../components/SwipeRow';
 import { useToast } from '../components/Toast';
+import { UpcomingList } from '../components/UpcomingList';
 
 const LABELS: Record<MediaType, string> = { tv: 'Shows', movie: 'Movies' };
 
@@ -157,7 +158,7 @@ export function ListPage({ mediaType }: { mediaType: MediaType }) {
         <NavLink to={`${base}/upcoming`}>Upcoming</NavLink>
       </nav>
       {tab === 'upcoming' ? (
-        <p className="muted empty">Upcoming episodes and releases arrive in a later stage.</p>
+        <UpcomingList mediaType={mediaType} />
       ) : (
         <TrackedList key={tab} mediaType={mediaType} status={tab} />
       )}
