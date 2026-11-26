@@ -1,8 +1,9 @@
 // The "Scheduler" actor of the use cases: timed background jobs (node-cron), in the configured time zone.
 //
 //   every hour, minute 5  → new-episode / release notifications (idempotent, so running often is safe)
+//   Monday 08:00          → weekly e-mail digest (opt-in, once per week)
 //   every day, 03:30      → re-check every show's status (a new episode moves a watched show back) + clean-up
-//   at start-up (after 30 s) → both, so nothing is missed after downtime
+//   at start-up (after 30 s) → all three, so nothing is missed after downtime (each is once-only by design)
 import cron, { type ScheduledTask } from 'node-cron';
 import type { AppContext } from './context.js';
 import { logger } from './logger.js';
@@ -28,6 +29,13 @@ export function hourlyNotifications(ctx: AppContext) {
   };
 }
 
+export function weeklyDigest(ctx: AppContext) {
+  return async () => {
+    const { sent } = await ctx.digest.run();
+    if (sent > 0) logger.info(`Weekly digest sent to ${sent} user(s)`);
+  };
+}
+
 export function startScheduler(ctx: AppContext): () => void {
   const safe = (name: string, job: () => Promise<void>) => async () => {
     try {
@@ -38,13 +46,15 @@ export function startScheduler(ctx: AppContext): () => void {
   };
   const notify = safe('notifications', hourlyNotifications(ctx));
   const maintain = safe('daily maintenance', dailyMaintenance(ctx));
+  const digest = safe('weekly digest', weeklyDigest(ctx));
   const options = { timezone: ctx.config.timeZone, noOverlap: true };
 
   const tasks: ScheduledTask[] = [
     cron.schedule('5 * * * *', notify, { ...options, name: 'notifications' }),
     cron.schedule('30 3 * * *', maintain, { ...options, name: 'daily-maintenance' }),
+    cron.schedule('0 8 * * 1', digest, { ...options, name: 'weekly-digest' }),
   ];
-  const startup = setTimeout(() => void maintain().then(notify), 30_000);
+  const startup = setTimeout(() => void maintain().then(notify).then(digest), 30_000);
   startup.unref();
 
   return () => {

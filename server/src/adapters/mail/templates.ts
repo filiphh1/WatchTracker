@@ -1,4 +1,5 @@
 // E-mail texts. Every value that came from a user is HTML-escaped before it goes into the HTML part.
+import type { UpcomingResponse } from '@watchtracker/shared';
 import type { MailMessage } from './mailer.js';
 
 export function escapeHtml(value: string): string {
@@ -64,5 +65,45 @@ export function emailChangedNotice(to: string, username: string, newEmail: strin
       `The e-mail address of your WatchTracker account was changed to <b>${escapeHtml(newEmail)}</b>.`,
       'If this was not you, reset your password immediately.',
     ]),
+  };
+}
+
+const when = (days: number) => (days <= 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`);
+
+/** The weekly "coming up" e-mail. Titles come from TMDB but are escaped like any other outside text. */
+export function weeklyDigestEmail(
+  to: string,
+  username: string,
+  coming: UpcomingResponse,
+  appUrl: string,
+): MailMessage {
+  const episodes = coming.shows.map(
+    (s) =>
+      `${s.item.title} — S${s.episode.seasonNumber}E${s.episode.episodeNumber} ${s.episode.name} (${s.episode.airDate}, ${when(s.daysUntil)})`,
+  );
+  const releases = coming.movies.map((m) => `${m.item.title} (${m.releaseDate}, ${when(m.daysUntil)})`);
+  const list = (title: string, lines: string[]) =>
+    lines.length ? `<b>${title}</b><br>${lines.map((l) => `• ${escapeHtml(l)}`).join('<br>')}` : '';
+  const textList = (title: string, lines: string[]) =>
+    lines.length ? `${title}\n${lines.map((l) => `  - ${l}`).join('\n')}\n\n` : '';
+
+  return {
+    to,
+    subject: 'Coming up this week on WatchTracker',
+    text:
+      `Hi ${username},\n\nHere is what is coming up in the next 7 days:\n\n` +
+      textList('New episodes', episodes) +
+      textList('Movie releases', releases) +
+      `Open WatchTracker: ${appUrl}\nYou get this e-mail because the weekly digest is on (Profile → Notifications).\n`,
+    html: layout(
+      'Coming up this week',
+      [
+        `Hi ${escapeHtml(username)}, here is what is coming up in the next 7 days:`,
+        list('New episodes', episodes),
+        list('Movie releases', releases),
+        'You get this e-mail because the weekly digest is on (Profile → Notifications).',
+      ].filter(Boolean),
+      { label: 'Open WatchTracker', url: appUrl },
+    ),
   };
 }

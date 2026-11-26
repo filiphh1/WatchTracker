@@ -79,6 +79,15 @@ export class UserRepository {
     return old;
   }
 
+  /** Users who opted in to the weekly e-mail and have a confirmed address. */
+  withWeeklyDigest(): Pick<UserRow, 'id' | 'username' | 'email'>[] {
+    return this.db
+      .prepare(
+        'SELECT id, username, email FROM users WHERE weekly_digest = 1 AND email_verified_at IS NOT NULL',
+      )
+      .all() as Pick<UserRow, 'id' | 'username' | 'email'>[];
+  }
+
   markEmailVerified(id: number, now: string): void {
     this.db
       .prepare(

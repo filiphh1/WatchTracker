@@ -17,9 +17,16 @@ import { UserRepository } from './repositories/user-repository.js';
 import { AccountMailService } from './services/account-mail-service.js';
 import { AuthService, type Clock } from './services/auth-service.js';
 import { CatalogService } from './services/catalog-service.js';
+import { DigestService } from './services/digest-service.js';
 import { MediaService } from './services/media-service.js';
 import { NotificationService } from './services/notification-service.js';
 import { PasswordHasher } from './services/password-hasher.js';
+import {
+  LibraryStrategy,
+  RecommendationService,
+  TrendingStrategy,
+  type Rng,
+} from './services/recommendation-service.js';
 import { ShowProgressService } from './services/show-progress-service.js';
 import { TrackingService } from './services/tracking-service.js';
 import { UpcomingService } from './services/upcoming-service.js';
@@ -33,6 +40,8 @@ export interface ContextOverrides {
   storage?: StorageService;
   /** Replaces the real Web Push delivery (tests). */
   pushSender?: PushSender;
+  /** Random numbers for recommendations (tests make them repeatable). */
+  rng?: Rng;
 }
 
 export function buildContext(config: Config, db: Db, overrides: ContextOverrides = {}) {
@@ -83,6 +92,22 @@ export function buildContext(config: Config, db: Db, overrides: ContextOverrides
     config.timeZone,
     clock,
   );
+  const digest = new DigestService(
+    repos.users,
+    repos.notifications,
+    upcoming,
+    mailer,
+    config.appUrl,
+    config.timeZone,
+    clock,
+  );
+  // Strategy: library-based recommendations, or trending titles for a user who tracks nothing yet.
+  const recommendations = new RecommendationService(
+    repos.tracking,
+    new LibraryStrategy(tmdb),
+    new TrendingStrategy(tmdb),
+    overrides.rng,
+  );
   return {
     config,
     db,
@@ -101,6 +126,8 @@ export function buildContext(config: Config, db: Db, overrides: ContextOverrides
     upcoming,
     push,
     notifications,
+    digest,
+    recommendations,
   };
 }
 

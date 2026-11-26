@@ -94,6 +94,11 @@ export class TmdbClient {
     return this.get<TmdbCollection>(`/collection/${id}`, {}, TTL.collection);
   }
 
+  /** This week's most popular titles (recommendations for users who track nothing yet). */
+  trending(mediaType: 'movie' | 'tv') {
+    return this.get<TmdbPaged<TmdbSearchItem>>(`/trending/${mediaType}/week`, {}, TTL.search);
+  }
+
   recommendations(mediaType: 'movie' | 'tv', id: number) {
     return this.get<TmdbPaged<TmdbSearchItem>>(
       `/${mediaType}/${id}/recommendations`,

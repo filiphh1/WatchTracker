@@ -85,3 +85,11 @@ export const searchQuerySchema = z.object({
   q: z.string().trim().min(1, 'Type something to search').max(100),
   page: z.coerce.number().int().min(1).max(500).default(1),
 });
+
+/** GET /api/recommendations */
+export interface RecommendationsResponse {
+  movies: TitleSummary[];
+  shows: TitleSummary[];
+  /** "library" = based on what you track; "trending" = popular this week (for a new user). */
+  basis: 'library' | 'trending';
+}
