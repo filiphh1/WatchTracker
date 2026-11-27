@@ -138,6 +138,21 @@ at most; if no device could be reached the record is removed and the next run tr
 reports as gone (404/410) are deleted. Every night at 03:30 all shows are re-checked (status rule) and old data is
 cleaned up.
 
+**Weekly digest (e-mail).** With `weeklyDigest` on, a verified user gets *"Coming up this week on WatchTracker"* with the
+episodes and releases of the next 7 days — on Monday 08:00 (`TZ`), or at the next start-up if the server was down. Once
+per ISO week at most (`digest:2026-W45` in `notified_events`), never empty; retried if the mail server failed.
+
+## Recommendations 🔒
+
+| Route | Reply |
+| --- | --- |
+| `GET /api/recommendations` | `{movies: [TitleSummary], shows: [TitleSummary], basis: "library" \| "trending"}` — up to 12 each, different on every call (`Cache-Control: no-store`) |
+
+*Library* (you track something): up to 10 watched and 5 watch-list titles are picked at random as seeds; TMDB's
+recommendations for each (cached 72 h) score **+2 per watched seed, +1 per watch-list seed**; titles you already track and
+titles outside your two most common original languages are removed; the best 30 are shuffled and 12 returned.
+*Trending* (you track nothing yet): TMDB's trending titles of the week.
+
 ## Images 🔒
 
 Uploads are `multipart/form-data` with **one** file in the field `image`: JPEG, PNG or WebP, at most **5 MB** and

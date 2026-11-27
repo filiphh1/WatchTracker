@@ -1,5 +1,11 @@
 // React Query hooks for catalogue data. Results are cached in the browser for a few minutes too.
-import type { CollectionDetails, MediaType, SearchResponse, TitleDetails } from '@watchtracker/shared';
+import type {
+  CollectionDetails,
+  MediaType,
+  RecommendationsResponse,
+  SearchResponse,
+  TitleDetails,
+} from '@watchtracker/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { get } from './client';
 
@@ -28,5 +34,16 @@ export function useCollection(id: number | undefined) {
     queryFn: () => get<CollectionDetails>(`/api/catalog/collection/${id}`),
     enabled: id !== undefined,
     staleTime: 60 * 60 * 1000,
+  });
+}
+
+/** Different on every server call, so it only changes when the user asks ("More recommendations"). */
+export function useRecommendations(enabled: boolean) {
+  return useQuery({
+    queryKey: ['recommendations'],
+    queryFn: () => get<RecommendationsResponse>('/api/recommendations'),
+    enabled,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
   });
 }

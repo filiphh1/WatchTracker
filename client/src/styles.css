@@ -752,3 +752,7 @@ h1 {
   height: 20px;
   accent-color: var(--accent);
 }
+
+.refresh-recs {
+  margin-top: 1rem;
+}

@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router';
 import { useSearch } from '../api/catalog';
 import { FormMessage } from '../components/Field';
 import { PosterCard, PosterGrid } from '../components/PosterCard';
+import { Recommendations } from '../components/Recommendations';
 import { useDebounce } from '../lib/useDebounce';
 
 /** Home: search the worldwide catalogue. Recommendations appear here when not searching. */
@@ -61,11 +62,7 @@ export function HomePage() {
         </section>
       )}
 
-      {!searching && (
-        <p className="muted">
-          Search for a movie or show to add it to your lists. Recommendations will appear here.
-        </p>
-      )}
+      {!searching && <Recommendations />}
     </div>
   );
 }
