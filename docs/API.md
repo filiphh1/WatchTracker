@@ -153,6 +153,25 @@ recommendations for each (cached 72 h) score **+2 per watched seed, +1 per watch
 titles outside your two most common original languages are removed; the best 30 are shuffled and 12 returned.
 *Trending* (you track nothing yet): TMDB's trending titles of the week.
 
+## Import / export 🔒
+
+| Route | Request | Reply |
+| --- | --- | --- |
+| `GET /api/tracking/export` | — | `text/csv` attachment `watchtracker-export-YYYY-MM-DD.csv` with columns `title,type,status,tmdb_id,episodes` |
+| `POST /api/tracking/import` | body = the CSV file, `Content-Type: text/csv` (max 2 MB, 2000 rows) | `{imported, duplicates, notFound: [{line, title}], errors: [{line, message}]}` |
+
+* The first line must be a header; columns may be in any order and any letter case: `title`, `type`, `status`, `year`,
+  `tmdb_id`, `episodes`. At least `type` and `title` (or `tmdb_id`) are required.
+* Values are case-insensitive: type `movie`/`film` or `tv`/`show`/`series`; status `watched` or `watchlist` (empty =
+  watch list).
+* With `tmdb_id` the title is exact; otherwise TMDB is searched by title (the `year` picks between same-named titles).
+* `episodes` (shows) lists ticked episodes compactly, e.g. `S1E1-7 S2E1-3 S2E5`; only aired, existing episodes are
+  ticked. A show with status `watched` and no `episodes` gets every aired episode ticked.
+* Titles already on the list count as `duplicates`, so importing the same file twice is harmless. The export re-imports
+  into any account (it is a full backup of the library, including episode progress).
+* CSV rules: quoted fields may contain commas and line breaks; `""` inside quotes is a quote; Excel's byte-order mark is
+  accepted. Exported cells starting with `=`, `+`, `-` or `@` get a leading `'` so spreadsheets do not run them as formulas.
+
 ## Images 🔒
 
 Uploads are `multipart/form-data` with **one** file in the field `image`: JPEG, PNG or WebP, at most **5 MB** and

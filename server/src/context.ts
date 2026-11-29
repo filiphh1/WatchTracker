@@ -18,6 +18,7 @@ import { AccountMailService } from './services/account-mail-service.js';
 import { AuthService, type Clock } from './services/auth-service.js';
 import { CatalogService } from './services/catalog-service.js';
 import { DigestService } from './services/digest-service.js';
+import { LibraryService } from './services/library-service.js';
 import { MediaService } from './services/media-service.js';
 import { NotificationService } from './services/notification-service.js';
 import { PasswordHasher } from './services/password-hasher.js';
@@ -108,6 +109,7 @@ export function buildContext(config: Config, db: Db, overrides: ContextOverrides
     new TrendingStrategy(tmdb),
     overrides.rng,
   );
+  const library = new LibraryService(repos.tracking, tracking, showProgress, catalog);
   return {
     config,
     db,
@@ -128,6 +130,7 @@ export function buildContext(config: Config, db: Db, overrides: ContextOverrides
     notifications,
     digest,
     recommendations,
+    library,
   };
 }
 

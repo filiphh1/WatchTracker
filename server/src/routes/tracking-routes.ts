@@ -2,10 +2,10 @@
 // `ownItem`, which answers 404 unless the tracked item belongs to the logged-in user
 // (someone else's item looks exactly like a missing one).
 import { addTrackingSchema, listQuerySchema, setStatusSchema, tickSchema } from '@watchtracker/shared';
-import { Router, type RequestHandler } from 'express';
+import express, { Router, type RequestHandler } from 'express';
 import { z } from 'zod';
 import type { AppContext } from '../context.js';
-import { notFound } from '../http/errors.js';
+import { badRequest, notFound } from '../http/errors.js';
 import { requireAuth } from '../http/middleware.js';
 import { parse } from '../http/validate.js';
 
@@ -38,6 +38,26 @@ export function trackingRoutes(ctx: AppContext): Router {
   r.get('/upcoming', async (req, res) => {
     res.json(await ctx.upcoming.forUser(req.user!.id));
   });
+
+  // CSV export / import (before "/:id" as well).
+  r.get('/export', (req, res) => {
+    const day = ctx.clock().toISOString().slice(0, 10);
+    res.set({
+      'Content-Type': 'text/csv; charset=utf-8',
+      'Content-Disposition': `attachment; filename="watchtracker-export-${day}.csv"`,
+      'Cache-Control': 'no-store',
+    });
+    res.send(ctx.library.exportCsv(req.user!.id));
+  });
+
+  r.post(
+    '/import',
+    express.text({ type: ['text/csv', 'text/plain', 'application/vnd.ms-excel'], limit: '2mb' }),
+    async (req, res) => {
+      if (typeof req.body !== 'string') throw badRequest('Send the CSV file as text/csv');
+      res.json(await ctx.library.importCsv(req.user!.id, req.body));
+    },
+  );
 
   r.get('/lookup/:mediaType/:tmdbId', (req, res) => {
     const { mediaType, tmdbId } = parse(lookupParams, req.params);

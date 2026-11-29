@@ -9,6 +9,9 @@ import { trackingKey } from '../api/tracking';
 type ChangeMessage = { scope: 'tracking'; itemId?: number } | { scope: 'account' };
 export type ConnectionState = 'connecting' | 'online' | 'reconnecting';
 
+/** How long to collect change messages before refreshing. */
+export const REFRESH_DELAY_MS = 250;
+
 export function useRealtime(): ConnectionState {
   const qc = useQueryClient();
   const [state, setState] = useState<ConnectionState>('connecting');
@@ -25,13 +28,23 @@ export function useRealtime(): ConnectionState {
       setState('online');
     });
     socket.on('disconnect', () => setState(wasOnline ? 'reconnecting' : 'connecting'));
+    // Messages that arrive close together (e.g. a CSV import of 300 titles) cause one refresh, not 300.
+    const pending = new Map<ChangeMessage['scope'], ReturnType<typeof setTimeout>>();
     socket.on('change', (m: ChangeMessage) => {
-      void qc.invalidateQueries({ queryKey: m.scope === 'tracking' ? trackingKey : meKey });
+      if (pending.has(m.scope)) return;
+      pending.set(
+        m.scope,
+        setTimeout(() => {
+          pending.delete(m.scope);
+          void qc.invalidateQueries({ queryKey: m.scope === 'tracking' ? trackingKey : meKey });
+        }, REFRESH_DELAY_MS),
+      );
     });
     // This session was ended elsewhere (logout, password change): back to the login page.
     socket.on('session-ended', () => forgetUser(qc));
 
     return () => {
+      for (const timer of pending.values()) clearTimeout(timer);
       socket.close();
     };
   }, [qc]);

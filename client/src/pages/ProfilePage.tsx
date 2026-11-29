@@ -5,6 +5,7 @@ import { useLogout, useMe, useUpdateAccount } from '../api/auth';
 import { useAvatar } from '../api/media';
 import { Field, FormMessage } from '../components/Field';
 import { ImagePicker } from '../components/ImagePicker';
+import { ImportExportSection } from '../components/ImportExportSection';
 import { NotificationsSection } from '../components/NotificationsSection';
 import { useToast } from '../components/Toast';
 import { useForm } from '../lib/useForm';
@@ -164,6 +165,7 @@ export function ProfilePage() {
       {section('email', 'Change e-mail', <EmailForm current={user.email} />)}
       {section('password', 'Change password', <PasswordForm />)}
       {section('notifications', 'Notifications', <NotificationsSection />)}
+      {section('import-export', 'Import / Export', <ImportExportSection />)}
 
       <button
         className="btn btn-danger"

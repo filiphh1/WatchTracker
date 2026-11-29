@@ -89,6 +89,17 @@ export class ShowProgressService {
     return this.episodes(userId, id);
   }
 
+  /** CSV import / migration: ticks the given episodes that exist and have aired; others are ignored. */
+  async importTicks(userId: number, id: number, episodes: EpisodeKey[]): Promise<number> {
+    const row = this.ownShow(userId, id);
+    const aired = new Set(airedEpisodes(await this.catalog.allSeasons(row.tmdb_id), this.today()).map(keyOf));
+    const valid = episodes.filter((e) => aired.has(keyOf(e)));
+    this.items.setEpisodes(row.id, valid, true, this.now());
+    this.changed(userId, id);
+    await this.episodes(userId, id); // re-derive and save the status
+    return valid.length;
+  }
+
   /** "Mark as watched" for a show = tick every aired episode. */
   async markWatched(userId: number, id: number) {
     const row = this.ownShow(userId, id);
