@@ -15,6 +15,7 @@ import { catalogRoutes } from './routes/catalog-routes.js';
 import { mediaRoutes } from './routes/media-routes.js';
 import { pushRoutes } from './routes/push-routes.js';
 import { recommendationRoutes } from './routes/recommendation-routes.js';
+import { universeRoutes } from './routes/universe-routes.js';
 import { trackingRoutes } from './routes/tracking-routes.js';
 
 export const APP_VERSION = '0.1.0';
@@ -77,6 +78,7 @@ export function createApp({ ctx, rateLimits = DEFAULT_RATE_LIMITS, devFrontend }
   api.use('/media', media.media);
   api.use('/push', pushRoutes(ctx));
   api.use('/recommendations', recommendationRoutes(ctx));
+  api.use('/universes', universeRoutes(ctx));
   // Unknown API routes answer JSON 404 instead of falling through to the web app.
   api.use((_req, res) => {
     res.status(404).json({ error: 'Not found', code: 'NOT_FOUND' } satisfies ApiError);

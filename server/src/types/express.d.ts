@@ -9,6 +9,8 @@ declare global {
       sessionId?: string;
       /** Set by the ownItem middleware: a tracked item id that belongs to req.user. */
       trackedItemId?: number;
+      /** Set by the ownUniverse middleware: a universe id that belongs to req.user. */
+      universeId?: number;
     }
   }
 }

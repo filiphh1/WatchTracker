@@ -13,6 +13,7 @@ import { MediaRepository } from './repositories/media-repository.js';
 import { NotificationRepository } from './repositories/notification-repository.js';
 import { SessionRepository } from './repositories/session-repository.js';
 import { TrackingRepository } from './repositories/tracking-repository.js';
+import { UniverseRepository } from './repositories/universe-repository.js';
 import { UserRepository } from './repositories/user-repository.js';
 import { AccountMailService } from './services/account-mail-service.js';
 import { AuthService, type Clock } from './services/auth-service.js';
@@ -30,6 +31,7 @@ import {
 } from './services/recommendation-service.js';
 import { ShowProgressService } from './services/show-progress-service.js';
 import { TrackingService } from './services/tracking-service.js';
+import { UniverseService } from './services/universe-service.js';
 import { UpcomingService } from './services/upcoming-service.js';
 
 export interface ContextOverrides {
@@ -57,6 +59,7 @@ export function buildContext(config: Config, db: Db, overrides: ContextOverrides
     tracking: new TrackingRepository(db),
     media: new MediaRepository(db),
     notifications: new NotificationRepository(db),
+    universes: new UniverseRepository(db),
   };
   const passwordHasher = overrides.passwordHasher ?? new PasswordHasher(config.env === 'test' ? 4 : 12);
   const mailer = overrides.mailer ?? new SmtpMailer(config.smtp);
@@ -80,7 +83,16 @@ export function buildContext(config: Config, db: Db, overrides: ContextOverrides
   const catalog = new CatalogService(tmdb);
   const showProgress = new ShowProgressService(repos.tracking, catalog, config.timeZone, clock, events);
   const tracking = new TrackingService(repos.tracking, catalog, showProgress, clock, events);
-  const mediaService = new MediaService(storage, repos.media, repos.users, repos.tracking, clock, events);
+  const mediaService = new MediaService(
+    storage,
+    repos.media,
+    repos.users,
+    repos.tracking,
+    repos.universes,
+    clock,
+    events,
+  );
+  const universes = new UniverseService(repos.universes, catalog, clock, events);
   const upcoming = new UpcomingService(repos.tracking, catalog, config.timeZone, clock);
   // Strategy: Web Push is the delivery channel; without VAPID keys it is switched off.
   const pushSender = overrides.pushSender ?? (config.vapid ? webPushSender(config.vapid) : undefined);
@@ -131,6 +143,7 @@ export function buildContext(config: Config, db: Db, overrides: ContextOverrides
     digest,
     recommendations,
     library,
+    universes,
   };
 }
 

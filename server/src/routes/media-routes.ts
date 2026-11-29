@@ -11,7 +11,7 @@ import { MAX_UPLOAD_BYTES } from '../services/image-service.js';
 import { ownItem } from './tracking-routes.js';
 
 /** Accepts exactly one file in the form field "image", kept in memory (max 5 MB), never written as-is to disk. */
-function singleImage(): RequestHandler {
+export function singleImage(): RequestHandler {
   const upload = multer({
     storage: multer.memoryStorage(),
     limits: { fileSize: MAX_UPLOAD_BYTES, files: 1, fields: 0, parts: 1 },

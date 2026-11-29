@@ -8,6 +8,7 @@ import { EventBus } from '../lib/event-bus.js';
 import { logger } from '../logger.js';
 import type { MediaRepository } from '../repositories/media-repository.js';
 import { toTrackedItem, type TrackingRepository } from '../repositories/tracking-repository.js';
+import type { UniverseRepository } from '../repositories/universe-repository.js';
 import { toPublicUser, type UserRepository } from '../repositories/user-repository.js';
 import type { Clock } from './auth-service.js';
 import { processImage } from './image-service.js';
@@ -18,6 +19,7 @@ export class MediaService {
     private readonly media: MediaRepository,
     private readonly users: UserRepository,
     private readonly items: TrackingRepository,
+    private readonly universes: UniverseRepository,
     private readonly clock: Clock,
     private readonly events: EventBus = new EventBus(),
   ) {}
@@ -49,6 +51,20 @@ export class MediaService {
     await this.discard(this.items.setCoverKey(userId, itemId, null));
     this.events.publish({ type: 'tracking.changed', userId, itemId });
     return toTrackedItem(this.items.findOwned(userId, itemId)!);
+  }
+
+  /** A universe's own cover image (poster shape). */
+  async setUniverseCover(userId: number, universeId: number, upload: Buffer): Promise<void> {
+    if (!this.universes.findOwned(userId, universeId)) throw notFound();
+    const key = await this.store(upload, 'cover');
+    await this.discard(this.universes.setCoverKey(userId, universeId, key));
+    this.events.publish({ type: 'universes.changed', userId });
+  }
+
+  async removeUniverseCover(userId: number, universeId: number): Promise<void> {
+    if (!this.universes.findOwned(userId, universeId)) throw notFound();
+    await this.discard(this.universes.setCoverKey(userId, universeId, null));
+    this.events.publish({ type: 'universes.changed', userId });
   }
 
   /** Owner-only read. Somebody else's key looks exactly like a missing one (404). */

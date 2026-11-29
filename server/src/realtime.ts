@@ -14,7 +14,8 @@ import type { DomainEvent } from './lib/event-bus.js';
 import { logger } from './logger.js';
 
 /** What clients receive. Deliberately no data: clients re-fetch, the server stays the source of truth. */
-export type ChangeMessage = { scope: 'tracking'; itemId?: number } | { scope: 'account' };
+export type ChangeMessage =
+  { scope: 'tracking'; itemId?: number } | { scope: 'account' } | { scope: 'universes' };
 
 const room = (userId: number) => `user:${userId}`;
 
@@ -57,6 +58,9 @@ export function attachRealtime(httpServer: HttpServer, ctx: AppContext): Server 
         break;
       case 'account.changed':
         io.to(room(event.userId)).emit('change', { scope: 'account' } satisfies ChangeMessage);
+        break;
+      case 'universes.changed':
+        io.to(room(event.userId)).emit('change', { scope: 'universes' } satisfies ChangeMessage);
         break;
       case 'sessions.revoked':
         void disconnectEndedSessions(event.userId);

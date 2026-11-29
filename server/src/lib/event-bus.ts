@@ -6,6 +6,8 @@ export type DomainEvent =
   | { type: 'tracking.changed'; userId: number; itemId?: number }
   /** Account details changed (username, e-mail, avatar). */
   | { type: 'account.changed'; userId: number }
+  /** A universe was created, renamed, deleted or its titles changed. */
+  | { type: 'universes.changed'; userId: number }
   /** Some of the user's login sessions were ended (logout elsewhere, password change/reset). */
   | { type: 'sessions.revoked'; userId: number };
 
