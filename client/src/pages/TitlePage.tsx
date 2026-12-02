@@ -6,6 +6,7 @@ import { EpisodesSection } from '../components/EpisodesSection';
 import { FormMessage } from '../components/Field';
 import { PosterCard, PosterGrid } from '../components/PosterCard';
 import { TrackingActions } from '../components/TrackingActions';
+import { AddToUniverse, UniverseRows } from '../components/UniverseRows';
 import { formatDate } from '../lib/dates';
 
 function CollectionRow({ title }: { title: TitleDetails }) {
@@ -124,6 +125,7 @@ export function TitlePage() {
 
       <div className="title-actions">
         <TrackingActions title={title} />
+        <AddToUniverse title={title} />
         {title.trailerKey ? (
           <a
             className="btn"
@@ -142,6 +144,7 @@ export function TitlePage() {
 
       {title.overview && <p className="overview">{title.overview}</p>}
 
+      <UniverseRows title={title} />
       {title.mediaType === 'movie' && <CollectionRow title={title} />}
       {title.mediaType === 'tv' && <ShowEpisodes title={title} />}
     </article>

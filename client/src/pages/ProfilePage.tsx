@@ -7,6 +7,7 @@ import { Field, FormMessage } from '../components/Field';
 import { ImagePicker } from '../components/ImagePicker';
 import { ImportExportSection } from '../components/ImportExportSection';
 import { NotificationsSection } from '../components/NotificationsSection';
+import { UniversesSection } from '../components/UniversesSection';
 import { useToast } from '../components/Toast';
 import { useForm } from '../lib/useForm';
 
@@ -165,6 +166,7 @@ export function ProfilePage() {
       {section('email', 'Change e-mail', <EmailForm current={user.email} />)}
       {section('password', 'Change password', <PasswordForm />)}
       {section('notifications', 'Notifications', <NotificationsSection />)}
+      {section('universes', 'Universes', <UniversesSection />)}
       {section('import-export', 'Import / Export', <ImportExportSection />)}
 
       <button

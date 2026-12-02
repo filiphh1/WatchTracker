@@ -5,8 +5,10 @@ import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 import { forgetUser, meKey } from '../api/auth';
 import { trackingKey } from '../api/tracking';
+import { universesKey } from '../api/universes';
 
-type ChangeMessage = { scope: 'tracking'; itemId?: number } | { scope: 'account' };
+type ChangeMessage = { scope: 'tracking'; itemId?: number } | { scope: 'account' } | { scope: 'universes' };
+const KEYS = { tracking: trackingKey, account: meKey, universes: universesKey } as const;
 export type ConnectionState = 'connecting' | 'online' | 'reconnecting';
 
 /** How long to collect change messages before refreshing. */
@@ -36,7 +38,7 @@ export function useRealtime(): ConnectionState {
         m.scope,
         setTimeout(() => {
           pending.delete(m.scope);
-          void qc.invalidateQueries({ queryKey: m.scope === 'tracking' ? trackingKey : meKey });
+          void qc.invalidateQueries({ queryKey: KEYS[m.scope] });
         }, REFRESH_DELAY_MS),
       );
     });

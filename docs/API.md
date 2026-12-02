@@ -172,6 +172,27 @@ titles outside your two most common original languages are removed; the best 30 
 * CSV rules: quoted fields may contain commas and line breaks; `""` inside quotes is a quote; Excel's byte-order mark is
   accepted. Exported cells starting with `=`, `+`, `-` or `@` get a leading `'` so spreadsheets do not run them as formulas.
 
+## Universes 🔒
+
+A universe is the user's own group of related shows **and** movies. Universes are private: every `:id` route answers
+`404` for universes of other users. Names are unique per user (ignoring case), 1–60 characters; at most 100 universes
+and 200 titles each. A title can be in several universes.
+
+| Route | Body | Reply |
+| --- | --- | --- |
+| `GET /api/universes` | — | `[Universe]` sorted by name |
+| `POST /api/universes` | `{name}` | `201 Universe` · 409 name used |
+| `GET /api/universes/:id` | — | `Universe` |
+| `PATCH /api/universes/:id` | `{name}` | `Universe` (rename) · 409 |
+| `DELETE /api/universes/:id` | — | `204` (the titles stay on your lists) |
+| `POST /api/universes/:id/items` | `{tmdbId, mediaType}` | `201 Universe` · 404 unknown title · 409 already in it |
+| `DELETE /api/universes/:id/items/:itemId` | — | `Universe` |
+| `GET /api/universes/for-title/:mediaType/:tmdbId` | — | `[Universe]` containing the title, each **without** the title itself (for "More in …") |
+| `PUT` / `DELETE /api/universes/:id/cover` | multipart `image` (as for covers) | `Universe` with `coverUrl` |
+
+`Universe` = `{id, name, coverUrl, items: [{id, tmdbId, mediaType, title, posterPath}]}`. Titles and posters are taken
+from TMDB by the server. Changes reach the user's other devices as the real-time message `{scope: "universes"}`.
+
 ## Images 🔒
 
 Uploads are `multipart/form-data` with **one** file in the field `image`: JPEG, PNG or WebP, at most **5 MB** and
@@ -200,6 +221,7 @@ user, so messages only ever reach that user's own devices.
 | --- | --- | --- |
 | `change` | `{scope: "tracking", itemId?}` | a title was added, changed (status, episodes) or removed → re-fetch lists/episodes |
 | `change` | `{scope: "account"}` | username, e-mail or verification changed → re-fetch `/api/auth/me` |
+| `change` | `{scope: "universes"}` | a universe was created, renamed, deleted or its titles changed |
 | `session-ended` | — | this login session was ended (logout, password change/reset); the server then disconnects |
 
 Messages contain no data on purpose: clients re-fetch from the API, which stays the single source of truth.
