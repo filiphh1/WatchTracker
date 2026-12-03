@@ -7,7 +7,8 @@
   --border: #2c3140;
   --text: #e8eaf0;
   --muted: #9aa1b2;
-  --accent: #4f8cff;
+  --accent: #4f8cff; /* links and text on the dark background */
+  --accent-strong: #2563eb; /* filled buttons: white text on it meets WCAG AA (5.2:1) */
   --success: #3ccf7a;
   --danger: #ff5c5c;
   --radius: 12px;
@@ -201,8 +202,8 @@ h1 {
 }
 
 .btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
   color: #fff;
   font-weight: 600;
 }

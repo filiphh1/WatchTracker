@@ -77,6 +77,7 @@ export function buildContext(config: Config, db: Db, overrides: ContextOverrides
   );
   const tmdb = new TmdbClient(repos.cache, clock, {
     apiKey: config.tmdbApiKey,
+    baseUrl: config.tmdbBaseUrl,
     fetchFn: overrides.tmdbFetch,
     retryDelayMs: config.env === 'test' ? 0 : 1000,
   });

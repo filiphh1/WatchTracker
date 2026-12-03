@@ -59,7 +59,7 @@ function ListRow({ item, onRemove }: { item: TrackedItem; onRemove: (item: Track
         ? `Finished ${new Date(item.watchedAt).toLocaleDateString()}`
         : null;
   return (
-    <SwipeRow onDelete={() => onRemove(item)} deleteLabel={`Remove ${item.title}`}>
+    <SwipeRow onDelete={() => onRemove(item)} deleteLabel={`Delete ${item.title}`}>
       <div className="list-row">
         <Link to={`/title/${item.mediaType}/${item.tmdbId}`} className="list-row-link">
           {thumb ? <img src={thumb} alt="" className="thumb" /> : <div className="thumb poster-fallback" />}

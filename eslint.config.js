@@ -11,7 +11,7 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ['server/**/*.ts', 'shared/**/*.ts', 'scripts/**/*.ts', '*.js'],
+    files: ['server/**/*.ts', 'shared/**/*.ts', 'scripts/**/*.ts', '*.js', '*.ts'],
     languageOptions: { globals: globals.node },
   },
   {

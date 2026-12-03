@@ -35,6 +35,8 @@ const schema = z.object({
   SESSION_SECRET: optionalSecret,
   ALLOW_SIGNUP: bool(true),
   TMDB_API_KEY: optionalSecret,
+  /** Only for automated browser tests (a local stand-in for TMDB). */
+  TMDB_BASE_URL: z.string().url().default('https://api.themoviedb.org/3'),
   SMTP_HOST: z.string().default('localhost'),
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(1025),
   SMTP_SECURE: bool(false),
@@ -60,6 +62,7 @@ export interface Config {
   sessionSecret: string;
   allowSignup: boolean;
   tmdbApiKey: string | undefined;
+  tmdbBaseUrl: string;
   smtp: { host: string; port: number; secure: boolean; user?: string; pass?: string; from: string };
   vapid: { publicKey: string; privateKey: string; subject: string } | undefined;
   clientDist: string;
@@ -127,6 +130,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, cwd: string = p
     sessionSecret: sessionSecret!,
     allowSignup: e.ALLOW_SIGNUP,
     tmdbApiKey: e.TMDB_API_KEY,
+    tmdbBaseUrl: e.TMDB_BASE_URL.replace(/\/+$/, ''),
     smtp: {
       host: e.SMTP_HOST,
       port: e.SMTP_PORT,
