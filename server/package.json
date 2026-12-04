@@ -1,6 +1,6 @@
 {
   "name": "@watchtracker/server",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "main": "./dist/index.js",
@@ -11,7 +11,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@watchtracker/shared": "^0.1.0",
+    "@watchtracker/shared": "^1.0.0",
     "bcrypt": "^6.0.0",
     "better-sqlite3": "^13.0.3",
     "cookie": "^1.1.1",

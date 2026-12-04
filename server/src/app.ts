@@ -18,7 +18,7 @@ import { recommendationRoutes } from './routes/recommendation-routes.js';
 import { universeRoutes } from './routes/universe-routes.js';
 import { trackingRoutes } from './routes/tracking-routes.js';
 
-export const APP_VERSION = '0.1.0';
+export const APP_VERSION = '1.0.0';
 
 export interface AppDeps {
   ctx: AppContext;
