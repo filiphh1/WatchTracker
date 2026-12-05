@@ -1,5 +1,6 @@
 // Profile → Universes: create universes, add shows and movies by searching, remove them, set a cover.
 import { tmdbImage, universeNameSchema, type Universe } from '@watchtracker/shared';
+import { Check, X } from 'lucide-react';
 import { useState } from 'react';
 import { useSearch } from '../api/catalog';
 import {
@@ -7,14 +8,12 @@ import {
   useCreateUniverse,
   useDeleteUniverse,
   useRemoveFromUniverse,
-  useUniverseCover,
   useUniverses,
 } from '../api/universes';
 import { useDebounce } from '../lib/useDebounce';
 import { useForm } from '../lib/useForm';
 import { ConfirmDialog } from './ConfirmDialog';
 import { Field, FormMessage } from './Field';
-import { ImagePicker } from './ImagePicker';
 import { useToast } from './Toast';
 
 function AddTitle({ universe }: { universe: Universe }) {
@@ -57,7 +56,7 @@ function AddTitle({ universe }: { universe: Universe }) {
                   }
                 >
                   {r.title} {r.year ? `(${r.year})` : ''} · {r.mediaType === 'tv' ? 'Show' : 'Movie'}
-                  {already ? ' ✓' : ''}
+                  {already && <Check size={14} aria-hidden="true" />}
                 </button>
               </li>
             );
@@ -71,7 +70,6 @@ function AddTitle({ universe }: { universe: Universe }) {
 function UniverseCard({ universe }: { universe: Universe }) {
   const remove = useRemoveFromUniverse();
   const del = useDeleteUniverse();
-  const cover = useUniverseCover();
   const toast = useToast();
   const [confirm, setConfirm] = useState(false);
   const onError = (e: Error) => toast({ message: e.message });
@@ -79,7 +77,6 @@ function UniverseCard({ universe }: { universe: Universe }) {
   return (
     <div className="universe">
       <div className="universe-head">
-        {universe.coverUrl && <img src={universe.coverUrl} alt="" className="thumb" />}
         <h3>{universe.name}</h3>
       </div>
       {universe.items.length === 0 ? (
@@ -94,7 +91,7 @@ function UniverseCard({ universe }: { universe: Universe }) {
                 aria-label={`Remove ${i.title} from ${universe.name}`}
                 onClick={() => remove.mutate({ id: universe.id, itemId: i.id }, { onError })}
               >
-                ✕
+                <X size={14} aria-hidden="true" />
               </button>
             </li>
           ))}
@@ -102,11 +99,6 @@ function UniverseCard({ universe }: { universe: Universe }) {
       )}
       <AddTitle universe={universe} />
       <div className="universe-actions">
-        <ImagePicker
-          label={universe.coverUrl ? 'Change cover' : 'Add a cover'}
-          busy={cover.isPending}
-          onPick={(file) => cover.mutate({ id: universe.id, file }, { onError })}
-        />
         <button className="link-danger" onClick={() => setConfirm(true)}>
           Delete universe
         </button>

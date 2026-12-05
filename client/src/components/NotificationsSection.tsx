@@ -1,5 +1,6 @@
 // Profile → Notifications: turn push on for this device, choose what to be told about, test it.
 import type { NotificationSettings } from '@watchtracker/shared';
+import { Bell, BellOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { usePushSettings, useTestPush, useUpdatePushSettings } from '../api/notifications';
 import { disablePush, enablePush, isSubscribed, pushSupport } from '../lib/push';
@@ -65,7 +66,8 @@ export function NotificationsSection() {
           disabled={busy || subscribed === null}
           onClick={() => void toggleDevice()}
         >
-          {subscribed ? 'Turn off notifications on this device' : '🔔 Enable notifications on this device'}
+          {subscribed ? <BellOff size={16} aria-hidden="true" /> : <Bell size={16} aria-hidden="true" />}
+          {subscribed ? 'Turn off notifications on this device' : 'Enable notifications on this device'}
         </button>
       )}
       <p className="muted small">

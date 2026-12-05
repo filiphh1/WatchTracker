@@ -1,6 +1,7 @@
 // Upcoming sub-page: next episode or release date, soonest first, with a countdown.
 import { tmdbImage, type MediaType, type TrackedItem } from '@watchtracker/shared';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
+import type { SheetState } from '../App';
 import { useUpcoming } from '../api/notifications';
 import { formatDate } from '../lib/dates';
 import { FormMessage } from './Field';
@@ -11,11 +12,38 @@ export function countdown(days: number): string {
   return `In ${days} days`;
 }
 
+/** The countdown: a big number with a small "DAYS" under it ("Today" on the day itself). */
+function DaysCount({ days }: { days: number }) {
+  return (
+    <span className="days-count" aria-label={countdown(days)}>
+      {days <= 0 ? (
+        <span className="days-number today" aria-hidden="true">
+          Today
+        </span>
+      ) : (
+        <>
+          <span className="days-number" aria-hidden="true">
+            {days}
+          </span>
+          <span className="days-label" aria-hidden="true">
+            {days === 1 ? 'day' : 'days'}
+          </span>
+        </>
+      )}
+    </span>
+  );
+}
+
 function Row({ item, line, date, days }: { item: TrackedItem; line: string; date: string; days: number }) {
-  const thumb = item.customCoverUrl ?? tmdbImage(item.posterPath, 'w92');
+  const thumb = tmdbImage(item.posterPath, 'w185');
+  const location = useLocation();
   return (
     <li className="list-row upcoming-row">
-      <Link to={`/title/${item.mediaType}/${item.tmdbId}`} className="list-row-link">
+      <Link
+        to={`/title/${item.mediaType}/${item.tmdbId}`}
+        state={{ background: location } satisfies SheetState}
+        className="list-row-link"
+      >
         {thumb ? <img src={thumb} alt="" className="thumb" /> : <div className="thumb poster-fallback" />}
         <span className="list-row-text">
           <span className="list-row-title">{item.title}</span>
@@ -23,7 +51,7 @@ function Row({ item, line, date, days }: { item: TrackedItem; line: string; date
           <span className="muted small">{formatDate(date)}</span>
         </span>
       </Link>
-      <span className={`countdown ${days <= 1 ? 'soon' : ''}`}>{countdown(days)}</span>
+      <DaysCount days={days} />
     </li>
   );
 }

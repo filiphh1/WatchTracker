@@ -1,7 +1,7 @@
 // Universe hooks. Every change refreshes all universe queries (lists and the "More in …" rows).
 import type { MediaType, Universe } from '@watchtracker/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { del, get, post, uploadImage } from './client';
+import { del, get, post } from './client';
 
 export const universesKey = ['universes'] as const;
 
@@ -34,11 +34,4 @@ export const useAddToUniverse = () =>
 export const useRemoveFromUniverse = () =>
   useUniverseMutation(({ id, itemId }: { id: number; itemId: number }) =>
     del<Universe>(`/api/universes/${id}/items/${itemId}`),
-  );
-
-export const useUniverseCover = () =>
-  useUniverseMutation(({ id, file }: { id: number; file: File | null }) =>
-    file
-      ? uploadImage<Universe>(`/api/universes/${id}/cover`, file)
-      : del<Universe>(`/api/universes/${id}/cover`),
   );

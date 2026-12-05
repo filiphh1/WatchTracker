@@ -27,38 +27,42 @@ After choosing a new password **all your devices are logged out** for safety —
 
 | Tab | What it is for |
 | --- | --- |
-| 🏠 **Home** | Search the worldwide catalogue; recommendations when you are not searching |
-| 📺 **Shows** | Your shows: **Watch List**, **Watched**, **Upcoming** |
-| 🎞️ **Movies** | Your movies: **Watch List**, **Watched**, **Upcoming** |
-| 👤 **Profile** | Account, picture, notifications, universes, import/export, log out |
+| **Home** (house) | Search the worldwide catalogue; recommendations when you are not searching |
+| **Shows** (TV) | Your shows: **Watch List**, **Watched**, **Upcoming** |
+| **Movies** (clapperboard) | Your movies: **Watch List**, **Watched**, **Upcoming** |
+| **Profile** (person) | Account, picture, notifications, universes, import/export, log out |
 
 ## 3. Finding a title
 
 Type in the search box on **Home**; results appear after a short pause (movies and shows only). Tap a poster to open
-its page:
+its page full screen (the round arrow at the top goes back):
 
-* poster, title, year, ⭐ rating, length, genres and description;
-* **▶ Trailer** opens the trailer on YouTube;
+* poster, title, year, rating (star), length, genres and description;
+* **Trailer** opens the trailer on YouTube;
 * for movies, **More in … Collection** shows the other films of the franchise (oldest first);
 * **More in …** rows show titles from your own universes (see §7).
 
 ## 4. Your lists
+
+Tapping a title in **Shows** or **Movies** opens it as a **card** over the list instead (85 % of the screen). Scroll
+inside the card and it grows to full screen; drag the handle at the top down, tap ✕, tap outside it or press Esc to
+close it.
 
 ### Adding and marking as watched
 The big button on a title's page changes as you go:
 
 | You see | Tapping it |
 | --- | --- |
-| **+ Add to list** | puts the title on your **Watch List** |
+| **Add to list** | puts the title on your **Watch List** |
 | **Mark as watched** | movie: moves it to **Watched**; show: ticks every episode that has aired |
-| **✓ Watched (tap to undo)** | puts it back on the Watch List (for a show it unticks all episodes — the app asks first) |
+| **Watched** (green, with a tick — tap to undo) | puts it back on the Watch List (for a show it unticks all episodes — the app asks first) |
 
 In the lists you can do the same with the **circle** on the right of each row: empty circle = mark as watched,
-green ✓ = undo.
+green circle with a tick = undo.
 
 ### Removing
 * **Swipe a row to the left** and tap the red **Delete** (on a computer: press Tab until the Delete button is focused).
-* Or tap **Remove from list** on the title's page.
+* Or tap **Remove from list** on the title's page (under the Trailer button).
 
 Removing a movie shows **Undo** for a few seconds. Removing a show asks first, because its episode progress is deleted
 as well.
@@ -66,8 +70,8 @@ as well.
 ### How the lists are sorted
 * **Watch List (shows):** the show you are closest to finishing comes first, with *"N episodes left"*.
 * **Watch List (movies):** most recently added first.
-* **Watched:** most recently **finished** first.
-* **Upcoming:** next episode or release date, soonest first, with a countdown (*Today*, *Tomorrow*, *In 5 days*).
+* **Watched:** most recently **finished** first (the date itself is not shown).
+* **Upcoming:** next episode or release date, soonest first, with the number of days left on the right (*Today*, *1 day*, *5 days*).
   Shows appear even if you have finished them — a new season is news. Movies appear only while they are on your Watch
   List.
 
@@ -77,7 +81,9 @@ Open a show that is on your list. Under **Episodes** every season is listed (spe
 with episodes you have not seen yet is open.
 
 * Tap an episode's **circle** to tick or untick it. The change is shown immediately.
-* **Tick every aired episode of this season** / **Untick the whole season** does a whole season at once.
+* Tap a **season name** to open or close it.
+* The **circle next to a season** ticks every aired episode of that season at once; tap it again (green) to untick the
+  whole season.
 * Episodes that have not aired yet are greyed out with their date, and cannot be ticked.
 
 **A show counts as watched when every episode that has aired is ticked.** It moves to **Watched** by itself — and back
@@ -96,9 +102,9 @@ Some stories span several shows and movies that TMDB does not link — e.g. *Bre
 *El Camino*. A **universe** is your own group of such titles.
 
 * **Profile → Universes:** type a name and tap **Create**; then search inside the universe and tap a result to add it;
-  tap **✕** on a title to remove it; **Add a cover** gives the universe its own picture; **Delete universe** removes
+  tap **✕** on a title to remove it; **Delete universe** removes
   only the group (the titles stay on your lists).
-* On any title's page: **＋ Add to a universe…** adds it to one of your universes.
+* On any title's page: **Add to a universe…** adds it to one of your universes.
 * Every member's page then shows **More in &lt;universe&gt;** with the others.
 
 Your universes are private: other people on the same server do not see them.
@@ -106,8 +112,6 @@ Your universes are private: other people on the same server do not see them.
 ## 8. Pictures
 
 * **Profile → Profile picture:** upload a JPEG, PNG or WebP (up to 5 MB). It is cropped to a square.
-* On a title's page (once it is on your list): **Use my own cover** replaces the poster in all your lists;
-  **Use the original poster** goes back.
 
 Pictures are only visible to you. Location and camera information inside photos is removed when you upload them.
 
@@ -115,7 +119,7 @@ Pictures are only visible to you. Location and camera information inside photos 
 
 **Profile → Notifications**
 
-1. Tap **🔔 Enable notifications on this device** and allow notifications.
+1. Tap **Enable notifications on this device** and allow notifications.
    *iPhone/iPad:* this only works in the app opened from the **Home Screen** (iOS 16.4 or newer).
 2. Choose what you want to hear about:
    * **New episodes of my shows** — on the day an episode airs;

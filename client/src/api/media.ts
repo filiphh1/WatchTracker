@@ -1,9 +1,8 @@
-// Image hooks: profile picture and custom covers.
-import type { PublicUser, TrackedItem } from '@watchtracker/shared';
+// Image hooks: the profile picture.
+import type { PublicUser } from '@watchtracker/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { meKey } from './auth';
 import { del, uploadImage } from './client';
-import { trackingKey } from './tracking';
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -24,17 +23,5 @@ export function useAvatar() {
       onSuccess,
     }),
     remove: useMutation({ mutationFn: () => del<{ user: PublicUser }>('/api/account/avatar'), onSuccess }),
-  };
-}
-
-export function useCover(itemId: number) {
-  const qc = useQueryClient();
-  const onSettled = () => qc.invalidateQueries({ queryKey: trackingKey });
-  return {
-    upload: useMutation({
-      mutationFn: (file: File) => uploadImage<TrackedItem>(`/api/tracking/${itemId}/cover`, file),
-      onSettled,
-    }),
-    remove: useMutation({ mutationFn: () => del<TrackedItem>(`/api/tracking/${itemId}/cover`), onSettled }),
   };
 }

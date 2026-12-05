@@ -1,5 +1,6 @@
 // Profile → Import / Export: download the library as CSV, or import a CSV file.
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Download, Upload } from 'lucide-react';
 import { useRef } from 'react';
 import { ApiRequestError } from '../api/client';
 import { trackingKey } from '../api/tracking';
@@ -42,10 +43,11 @@ export function ImportExportSection() {
         progress, and can be imported again.
       </p>
       <a className="btn" href="/api/tracking/export" download>
-        ⬇ Export my library (CSV)
+        <Download size={16} aria-hidden="true" /> Export my library (CSV)
       </a>
       <button className="btn" disabled={importFile.isPending} onClick={() => input.current?.click()}>
-        {importFile.isPending ? 'Importing… (this can take a minute)' : '⬆ Import a CSV file'}
+        <Upload size={16} aria-hidden="true" />
+        {importFile.isPending ? 'Importing… (this can take a minute)' : 'Import a CSV file'}
       </button>
       <input
         ref={input}

@@ -1,11 +1,31 @@
-// The detail page's main button: + Add to list → Mark as watched → ✓ Watched (tap to undo),
-// plus "Remove from list" with an in-app confirmation.
+// The detail view's actions:
+//   [ ▶ Trailer ] [ + Add to list → Mark as watched → ✓ Watched (tap to undo) ]
+//   Remove from list
 import type { TitleDetails } from '@watchtracker/shared';
+import { Check, Play, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useAddTracking, useLookup, useRemoveTracking, useSetStatus } from '../api/tracking';
 import { ConfirmDialog } from './ConfirmDialog';
-import { CoverControls } from './CoverControls';
 import { useToast } from './Toast';
+
+function TrailerButton({ trailerKey }: { trailerKey: string | null }) {
+  if (!trailerKey)
+    return (
+      <button className="btn btn-secondary" disabled>
+        No trailer
+      </button>
+    );
+  return (
+    <a
+      className="btn btn-secondary"
+      href={`https://www.youtube.com/watch?v=${encodeURIComponent(trailerKey)}`}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <Play size={16} fill="currentColor" aria-hidden="true" /> Trailer
+    </a>
+  );
+}
 
 export function TrackingActions({ title }: { title: TitleDetails }) {
   const lookup = useLookup(title.mediaType, title.tmdbId);
@@ -27,7 +47,7 @@ export function TrackingActions({ title }: { title: TitleDetails }) {
         disabled={busy}
         onClick={() => add.mutate({ tmdbId: title.tmdbId, mediaType: title.mediaType }, { onError })}
       >
-        + Add to list
+        <Plus size={18} aria-hidden="true" /> Add to list
       </button>
     );
   } else if (item.status === 'watchlist') {
@@ -44,6 +64,7 @@ export function TrackingActions({ title }: { title: TitleDetails }) {
     main = (
       <button
         className="btn btn-success"
+        aria-label="Watched (tap to undo)"
         disabled={busy}
         onClick={() =>
           // For a show, undo clears the episode ticks, so ask first.
@@ -52,17 +73,19 @@ export function TrackingActions({ title }: { title: TitleDetails }) {
             : setStatus.mutate({ id: item.id, status: 'watchlist' }, { onError })
         }
       >
-        ✓ Watched (tap to undo)
+        <Check size={18} aria-hidden="true" /> Watched
       </button>
     );
   }
 
   return (
     <>
-      {main}
-      {item && <CoverControls item={item} />}
+      <div className="action-row">
+        <TrailerButton trailerKey={title.trailerKey} />
+        {main}
+      </div>
       {item && (
-        <button className="link-danger" disabled={busy} onClick={() => setConfirmRemove(true)}>
+        <button className="btn-remove" disabled={busy} onClick={() => setConfirmRemove(true)}>
           Remove from list
         </button>
       )}

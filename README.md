@@ -11,7 +11,7 @@ Self-hostable tracker for the movies and TV shows you have **watched**, are **wa
 | **Lists** | Watch List / Watched / Upcoming for shows and movies; swipe to delete with undo |
 | **Episodes** | Tick episodes or whole seasons; a show is *watched* when every aired episode is ticked, and moves back when a new one airs |
 | **Real-time sync** | A change on the phone appears on the laptop within a second (Socket.IO) |
-| **Pictures** | Profile picture, own covers for titles and universes — validated, resized, metadata removed, private |
+| **Pictures** | Profile picture (cover uploads remain in the API) — validated, resized, metadata removed, private |
 | **Notifications** | Web Push on new episodes and releases (also iPhone Home Screen apps), weekly e-mail digest |
 | **Recommendations** | Based on what you watch, in the languages you watch |
 | **Import / export** | CSV with episode progress |

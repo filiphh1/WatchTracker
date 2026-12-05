@@ -1,5 +1,6 @@
 // In-app toasts (instead of alert()): a short message at the bottom, optionally with an action such as "Undo".
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 
 interface Toast {
   id: number;
@@ -26,23 +27,26 @@ export function ToastProvider({ children, durationMs = 5000 }: { children: React
   return (
     <ToastContext.Provider value={show}>
       {children}
-      <div className="toast-area" role="status" aria-live="polite">
-        {toast && (
-          <div className="toast" key={toast.id}>
-            <span>{toast.message}</span>
-            {toast.action && (
-              <button
-                onClick={() => {
-                  toast.action!.run();
-                  setToast(null);
-                }}
-              >
-                {toast.action.label}
-              </button>
-            )}
-          </div>
-        )}
-      </div>
+      {createPortal(
+        <div className="toast-area" role="status" aria-live="polite">
+          {toast && (
+            <div className="toast glass" key={toast.id}>
+              <span>{toast.message}</span>
+              {toast.action && (
+                <button
+                  onClick={() => {
+                    toast.action!.run();
+                    setToast(null);
+                  }}
+                >
+                  {toast.action.label}
+                </button>
+              )}
+            </div>
+          )}
+        </div>,
+        document.body,
+      )}
     </ToastContext.Provider>
   );
 }

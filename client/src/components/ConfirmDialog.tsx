@@ -1,5 +1,7 @@
-// A small in-app confirmation sheet (instead of window.confirm()).
+// A small in-app confirmation sheet (instead of window.confirm()). Rendered at the top of the page
+// (React portal) so no parent — e.g. a swiped list row with a CSS transform — can trap or hide it.
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 
 interface Props {
   title: string;
@@ -15,15 +17,19 @@ export function ConfirmDialog({ title, message, confirmLabel, danger, onConfirm,
 
   useEffect(() => {
     cancelRef.current?.focus(); // the safe choice has focus
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancel();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopImmediatePropagation(); // Escape closes this dialog only, not a sheet underneath
+      onCancel();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
   }, [onCancel]);
 
-  return (
+  return createPortal(
     <div className="dialog-backdrop" onClick={onCancel}>
       <div
-        className="dialog"
+        className="dialog glass"
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="dialog-title"
@@ -35,10 +41,11 @@ export function ConfirmDialog({ title, message, confirmLabel, danger, onConfirm,
         <button className={danger ? 'btn btn-danger' : 'btn btn-primary'} onClick={onConfirm}>
           {confirmLabel}
         </button>
-        <button className="btn" ref={cancelRef} onClick={onCancel}>
+        <button className="btn btn-secondary" ref={cancelRef} onClick={onCancel}>
           Cancel
         </button>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

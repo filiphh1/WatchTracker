@@ -144,7 +144,6 @@ export function ProfilePage() {
 
   return (
     <div className="page">
-      <h1>Profile</h1>
       <div className="card profile-head">
         <div className="avatar">
           {user.avatarUrl ? (
@@ -177,7 +176,13 @@ export function ProfilePage() {
         Log out
       </button>
 
-      <p className="tmdb-notice">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+      {/* TMDB attribution (required by TMDB's terms): their logo, unchanged, and the notice. */}
+      <footer className="tmdb-attribution">
+        <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">
+          <img src="/tmdb-logo.svg" alt="The Movie Database (TMDB)" width={120} height={16} />
+        </a>
+        <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+      </footer>
     </div>
   );
 }

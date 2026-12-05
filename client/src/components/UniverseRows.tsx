@@ -58,7 +58,7 @@ export function AddToUniverse({ title }: { title: TitleDetails }) {
           );
         }}
       >
-        <option value="">＋ Add to a universe…</option>
+        <option value="">Add to a universe…</option>
         {options.map((u) => (
           <option key={u.id} value={u.id}>
             {u.name}

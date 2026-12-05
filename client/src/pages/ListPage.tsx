@@ -1,8 +1,10 @@
 // Shows and Movies tabs: Watch List, Watched and Upcoming sub-pages.
 import { tmdbImage, type MediaType, type TrackStatus, type TrackedItem } from '@watchtracker/shared';
 import { useState } from 'react';
-import { Link, NavLink, useParams } from 'react-router';
+import { Link, NavLink, useLocation, useParams } from 'react-router';
+import type { SheetState } from '../App';
 import { useAddTracking, useRemoveTracking, useSetStatus, useTrackedList } from '../api/tracking';
+import { CheckCircle } from '../components/CheckCircle';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { FormMessage } from '../components/Field';
 import { SwipeList, SwipeRow } from '../components/SwipeRow';
@@ -11,7 +13,7 @@ import { UpcomingList } from '../components/UpcomingList';
 
 const LABELS: Record<MediaType, string> = { tv: 'Shows', movie: 'Movies' };
 
-/** Tap the empty circle to mark watched (a show: every aired episode); tap ✓ to undo. */
+/** Tap the empty circle to mark watched (a show: every aired episode); tap the green one to undo. */
 function StatusCircle({ item }: { item: TrackedItem }) {
   const setStatus = useSetStatus();
   const toast = useToast();
@@ -22,17 +24,14 @@ function StatusCircle({ item }: { item: TrackedItem }) {
 
   return (
     <>
-      <button
-        className={`status-circle ${watched ? 'done' : ''}`}
-        aria-label={watched ? `Move ${item.title} back to the watch list` : `Mark ${item.title} as watched`}
-        aria-pressed={watched}
+      <CheckCircle
+        done={watched}
+        label={watched ? `Move ${item.title} back to the watch list` : `Mark ${item.title} as watched`}
         disabled={setStatus.isPending}
         onClick={() =>
           watched ? (item.mediaType === 'tv' ? setConfirmUndo(true) : change('watchlist')) : change('watched')
         }
-      >
-        {watched ? '✓' : ''}
-      </button>
+      />
       {confirmUndo && (
         <ConfirmDialog
           title={`Move ${item.title} back to the watch list?`}
@@ -51,17 +50,21 @@ function StatusCircle({ item }: { item: TrackedItem }) {
 }
 
 function ListRow({ item, onRemove }: { item: TrackedItem; onRemove: (item: TrackedItem) => void }) {
-  const thumb = item.customCoverUrl ?? tmdbImage(item.posterPath, 'w92');
+  const thumb = tmdbImage(item.posterPath, 'w185');
+  const location = useLocation();
   const sub =
     item.mediaType === 'tv' && item.remaining != null && item.status === 'watchlist'
       ? `${item.remaining} episode${item.remaining === 1 ? '' : 's'} left`
-      : item.status === 'watched' && item.watchedAt
-        ? `Finished ${new Date(item.watchedAt).toLocaleDateString()}`
-        : null;
+      : null;
   return (
     <SwipeRow onDelete={() => onRemove(item)} deleteLabel={`Delete ${item.title}`}>
       <div className="list-row">
-        <Link to={`/title/${item.mediaType}/${item.tmdbId}`} className="list-row-link">
+        {/* Opened from a list: as a sheet over the list (see App.tsx). */}
+        <Link
+          to={`/title/${item.mediaType}/${item.tmdbId}`}
+          state={{ background: location } satisfies SheetState}
+          className="list-row-link"
+        >
           {thumb ? <img src={thumb} alt="" className="thumb" /> : <div className="thumb poster-fallback" />}
           <span className="list-row-text">
             <span className="list-row-title">{item.title}</span>
@@ -149,7 +152,6 @@ export function ListPage({ mediaType }: { mediaType: MediaType }) {
 
   return (
     <div className="page">
-      <h1>{LABELS[mediaType]}</h1>
       <nav className="sub-tabs" aria-label={`${LABELS[mediaType]} lists`}>
         <NavLink to={base} end>
           Watch List

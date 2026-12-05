@@ -22,7 +22,6 @@ export function HomePage() {
 
   return (
     <div className="page">
-      <h1>Home</h1>
       <div className="search-box">
         <label htmlFor="search" className="visually-hidden">
           Search movies and shows

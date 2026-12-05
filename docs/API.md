@@ -188,7 +188,7 @@ and 200 titles each. A title can be in several universes.
 | `POST /api/universes/:id/items` | `{tmdbId, mediaType}` | `201 Universe` · 404 unknown title · 409 already in it |
 | `DELETE /api/universes/:id/items/:itemId` | — | `Universe` |
 | `GET /api/universes/for-title/:mediaType/:tmdbId` | — | `[Universe]` containing the title, each **without** the title itself (for "More in …") |
-| `PUT` / `DELETE /api/universes/:id/cover` | multipart `image` (as for covers) | `Universe` with `coverUrl` |
+| `PUT` / `DELETE /api/universes/:id/cover` | multipart `image` (as for covers) | `Universe` with `coverUrl` (not used by the web app since the redesign) |
 
 `Universe` = `{id, name, coverUrl, items: [{id, tmdbId, mediaType, title, posterPath}]}`. Titles and posters are taken
 from TMDB by the server. Changes reach the user's other devices as the real-time message `{scope: "universes"}`.
@@ -207,6 +207,9 @@ and are served **only to their owner**.
 | `PUT /api/tracking/:id/cover` | `TrackedItem` with `customCoverUrl` — 500×750 (poster shape) |
 | `DELETE /api/tracking/:id/cover` | `TrackedItem` with `customCoverUrl: null` (back to the TMDB poster) |
 | `GET /api/media/:key` | the image (`image/webp`, `Cache-Control: private`) · 404 if it is not yours |
+
+The two cover routes stay in the API (and in the tests) for other clients and for covers set before the redesign, but
+the web app no longer offers them: the owner only uses the profile picture (decision 66).
 
 Errors: `400` no file / wrong field · `413 TOO_LARGE` over 5 MB · `415 UNSUPPORTED_IMAGE` not a JPEG/PNG/WebP (or too many
 pixels) · `429` more than 60 uploads per hour. Replacing or removing an image, or removing the title, deletes the old file.
