@@ -104,7 +104,6 @@ Some stories span several shows and movies that TMDB does not link — e.g. *Bre
 * **Profile → Universes:** type a name and tap **Create**; then search inside the universe and tap a result to add it;
   tap **✕** on a title to remove it; **Delete universe** removes
   only the group (the titles stay on your lists).
-* On any title's page: **Add to a universe…** adds it to one of your universes.
 * Every member's page then shows **More in &lt;universe&gt;** with the others.
 
 Your universes are private: other people on the same server do not see them.

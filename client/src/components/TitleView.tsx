@@ -1,6 +1,7 @@
 // The content of a title's detail view, shared by the full-screen page (from search) and the
 // bottom sheet (from the Shows / Movies lists). Layout: centred poster, title,
-// meta, overview, [Trailer][main button], Remove from list, then collection / universes / episodes.
+// meta, [Trailer][main button], Remove from list, overview, then universes / collection / episodes.
+// Adding a title to a universe is done only from Profile → Universes.
 import { tmdbImage, type MediaType, type TitleDetails } from '@watchtracker/shared';
 import { Star } from 'lucide-react';
 import { useCollection, useTitle } from '../api/catalog';
@@ -10,7 +11,7 @@ import { EpisodesSection } from './EpisodesSection';
 import { FormMessage } from './Field';
 import { PosterCard, PosterGrid } from './PosterCard';
 import { TrackingActions } from './TrackingActions';
-import { AddToUniverse, UniverseRows } from './UniverseRows';
+import { UniverseRows } from './UniverseRows';
 
 function CollectionRow({ title }: { title: TitleDetails }) {
   const collection = useCollection(title.collection?.id);
@@ -99,10 +100,8 @@ export function TitleView({ mediaType, tmdbId }: { mediaType: MediaType; tmdbId:
         )}
       </p>
       {title.genres.length > 0 && <p className="title-genres">{title.genres.join(', ')}</p>}
-      {title.overview && <p className="overview">{title.overview}</p>}
-
       <TrackingActions title={title} />
-      <AddToUniverse title={title} />
+      {title.overview && <p className="overview">{title.overview}</p>}
 
       <UniverseRows title={title} />
       {title.mediaType === 'movie' && <CollectionRow title={title} />}

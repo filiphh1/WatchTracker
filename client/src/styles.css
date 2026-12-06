@@ -324,8 +324,7 @@ button {
 
 .field input,
 .search-box input,
-.universe-add input,
-.add-to-universe select {
+.universe-add input {
   width: 100%;
   font: inherit;
   font-size: 16px; /* 16 px stops iOS Safari from zooming in */
@@ -339,8 +338,7 @@ button {
 
 .field input:focus,
 .search-box input:focus,
-.universe-add input:focus,
-.add-to-universe select:focus {
+.universe-add input:focus {
   outline: none;
   border-color: #636366;
 }
@@ -779,28 +777,18 @@ code {
   color: #c7c7cc;
   font-size: 14px;
   line-height: 1.55;
-  margin: 12px 0 18px;
+  margin: 6px 0 18px;
 }
 
 .action-row {
   display: flex;
   gap: 10px;
+  margin-top: 16px;
 }
 
 .action-row .btn {
   flex: 1;
   margin-bottom: 0;
-}
-
-.add-to-universe {
-  display: block;
-  margin-top: 6px;
-}
-
-.add-to-universe select {
-  color: var(--text-2);
-  font-size: 14px;
-  padding: 10px 14px;
 }
 
 .detail-section {
