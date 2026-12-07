@@ -40,6 +40,13 @@
   box-sizing: border-box;
 }
 
+/* iOS Home Screen apps drawn under the status bar (black-translucent) measure fixed elements against a box that is
+   short by the status-bar height while the page is shorter than the screen, so the tab bar floated up on nearly empty
+   lists. Making the page at least screen-tall plus that inset keeps it on the bottom edge everywhere. */
+html {
+  min-height: calc(100% + env(safe-area-inset-top));
+}
+
 body {
   margin: 0;
   background: var(--bg);
