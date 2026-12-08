@@ -51,14 +51,17 @@ export function LoginPage() {
           (resend.isSuccess ? (
             <FormMessage kind="success">A new confirmation link is on its way. Check your inbox.</FormMessage>
           ) : (
-            <button
-              type="button"
-              className="btn btn-secondary"
-              disabled={resend.isPending}
-              onClick={() => resend.mutate(form.values.login)}
-            >
-              Send the confirmation e-mail again
-            </button>
+            <>
+              {resend.isError && <FormMessage kind="error">{resend.error.message}</FormMessage>}
+              <button
+                type="button"
+                className="btn btn-secondary"
+                disabled={resend.isPending}
+                onClick={() => resend.mutate(form.values.login)}
+              >
+                {resend.isPending ? 'Sending…' : 'Send the confirmation e-mail again'}
+              </button>
+            </>
           ))}
         <button className="btn btn-primary" type="submit" disabled={login.isPending}>
           {login.isPending ? 'Logging in…' : 'Log in'}
