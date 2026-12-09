@@ -96,6 +96,9 @@ Use WatchTracker on your phone and your laptop at the same time: a change on one
 without reloading. If the connection drops, a yellow bar *"Connection lost — reconnecting…"* appears; everything is
 refreshed when it is back.
 
+Each device remembers your last lists, so they appear immediately when you open the app and are refreshed a moment
+later. Logging out removes them from the device.
+
 ## 7. Universes
 
 Some stories span several shows and movies that TMDB does not link — e.g. *Breaking Bad*, *Better Call Saul* and

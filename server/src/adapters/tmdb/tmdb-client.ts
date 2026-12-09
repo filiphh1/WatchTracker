@@ -1,5 +1,6 @@
 // Adapter for the TMDB API (v3). Every TMDB request in the app goes through `get()`, which applies:
-//   1. cache-aside  — answer from SQLite if fresh, otherwise fetch and store;
+//   1. cache-aside  — answer from SQLite if fresh, otherwise fetch and store; an expired copy is answered at once
+//      and refreshed in the background (stale-while-revalidate) unless the caller asks for fresh data;
 //   2. de-duplication — identical requests already in flight share one network call;
 //   3. a concurrency limit — at most N requests to TMDB at the same time;
 //   4. a timeout per request and one retry on 429 / 5xx.
@@ -26,6 +27,11 @@ export const TTL = {
   collection: 7 * 24 * HOUR,
   recommendations: 72 * HOUR,
 };
+
+/** `fresh`: wait for TMDB instead of answering with an expired copy (e.g. the nightly re-check). */
+export interface GetOptions {
+  fresh?: boolean;
+}
 
 export interface TmdbClientOptions {
   apiKey: string | undefined;
@@ -70,24 +76,26 @@ export class TmdbClient {
     );
   }
 
-  movie(id: number) {
+  movie(id: number, opts?: GetOptions) {
     return this.get<TmdbMovie>(
       `/movie/${id}`,
       { append_to_response: 'videos', include_video_language: 'en,null' },
       TTL.details,
+      opts,
     );
   }
 
-  tv(id: number) {
+  tv(id: number, opts?: GetOptions) {
     return this.get<TmdbTv>(
       `/tv/${id}`,
       { append_to_response: 'videos', include_video_language: 'en,null' },
       TTL.details,
+      opts,
     );
   }
 
-  season(tvId: number, seasonNumber: number) {
-    return this.get<TmdbSeason>(`/tv/${tvId}/season/${seasonNumber}`, {}, TTL.season);
+  season(tvId: number, seasonNumber: number, opts?: GetOptions) {
+    return this.get<TmdbSeason>(`/tv/${tvId}/season/${seasonNumber}`, {}, TTL.season, opts);
   }
 
   collection(id: number) {
@@ -108,7 +116,12 @@ export class TmdbClient {
   }
 
   /** Cache-aside GET. The cache key never contains the API key. */
-  async get<T>(path: string, params: Record<string, string | number>, ttlMs: number): Promise<T> {
+  async get<T>(
+    path: string,
+    params: Record<string, string | number>,
+    ttlMs: number,
+    opts: GetOptions = {},
+  ): Promise<T> {
     if (!this.opts.apiKey)
       throw new HttpError(
         503,
@@ -122,9 +135,18 @@ export class TmdbClient {
       .join('&');
     const key = query ? `${path}?${query}` : path;
 
-    const cached = this.cache.get<T>(key, this.clock().toISOString());
-    if (cached !== undefined) return cached;
+    const cached = this.cache.getEntry<T>(key);
+    if (cached && cached.expiresAt > this.clock().toISOString()) return cached.value;
+    if (cached && !opts.fresh) {
+      // Expired: answer at once with the old copy and refresh it in the background. A failed refresh is
+      // already logged and leaves the old copy in place.
+      this.fetchAndStore<T>(key, ttlMs).catch(() => undefined);
+      return cached.value;
+    }
+    return this.fetchAndStore<T>(key, ttlMs);
+  }
 
+  private fetchAndStore<T>(key: string, ttlMs: number): Promise<T> {
     const pending = this.inFlight.get(key);
     if (pending) return pending as Promise<T>;
 

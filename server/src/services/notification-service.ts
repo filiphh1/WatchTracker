@@ -79,7 +79,10 @@ export class NotificationService {
         r.media_type === 'tv' ? settings.episodes : settings.releases && r.status === 'watchlist',
       );
     const results = await Promise.allSettled(
-      rows.map(async (row) => ({ row, d: await this.catalog.details(row.media_type, row.tmdb_id) })),
+      rows.map(async (row) => ({
+        row,
+        d: await this.catalog.details(row.media_type, row.tmdb_id, { fresh: true }),
+      })),
     );
 
     for (const r of results) {

@@ -9,6 +9,7 @@ import {
   todayIn,
   type EpisodeKey,
 } from '../domain/show-progress.js';
+import type { GetOptions } from '../adapters/tmdb/tmdb-client.js';
 import { badRequest, notFound } from '../http/errors.js';
 import { EventBus } from '../lib/event-bus.js';
 import { logger } from '../logger.js';
@@ -18,6 +19,10 @@ import {
   type TrackingRepository,
 } from '../repositories/tracking-repository.js';
 import type { Clock } from './auth-service.js';
+
+// Changes (ticks, "mark watched", imports) and the nightly re-check wait for current TMDB data; views may
+// use an expired cached copy, so they never wait for TMDB.
+const FRESH: GetOptions = { fresh: true };
 import type { CatalogService } from './catalog-service.js';
 
 export class ShowProgressService {
@@ -63,7 +68,7 @@ export class ShowProgressService {
   async setEpisode(userId: number, id: number, season: number, episode: number, watched: boolean) {
     const row = this.ownShow(userId, id);
     if (watched) {
-      const seasons = await this.catalog.allSeasons(row.tmdb_id);
+      const seasons = await this.catalog.allSeasons(row.tmdb_id, FRESH);
       const ep = seasons
         .find((s) => s.seasonNumber === season)
         ?.episodes.find((e) => e.episodeNumber === episode);
@@ -78,7 +83,7 @@ export class ShowProgressService {
   /** Tick every aired episode of a season, or untick the whole season. */
   async setSeason(userId: number, id: number, season: number, watched: boolean) {
     const row = this.ownShow(userId, id);
-    const seasons = await this.catalog.allSeasons(row.tmdb_id);
+    const seasons = await this.catalog.allSeasons(row.tmdb_id, FRESH);
     const s = seasons.find((x) => x.seasonNumber === season);
     if (!s) throw notFound('This season does not exist');
     const episodes: EpisodeKey[] = watched
@@ -92,7 +97,9 @@ export class ShowProgressService {
   /** CSV import / migration: ticks the given episodes that exist and have aired; others are ignored. */
   async importTicks(userId: number, id: number, episodes: EpisodeKey[]): Promise<number> {
     const row = this.ownShow(userId, id);
-    const aired = new Set(airedEpisodes(await this.catalog.allSeasons(row.tmdb_id), this.today()).map(keyOf));
+    const aired = new Set(
+      airedEpisodes(await this.catalog.allSeasons(row.tmdb_id, FRESH), this.today()).map(keyOf),
+    );
     const valid = episodes.filter((e) => aired.has(keyOf(e)));
     this.items.setEpisodes(row.id, valid, true, this.now());
     this.changed(userId, id);
@@ -103,7 +110,7 @@ export class ShowProgressService {
   /** "Mark as watched" for a show = tick every aired episode. */
   async markWatched(userId: number, id: number) {
     const row = this.ownShow(userId, id);
-    const aired = airedEpisodes(await this.catalog.allSeasons(row.tmdb_id), this.today());
+    const aired = airedEpisodes(await this.catalog.allSeasons(row.tmdb_id, FRESH), this.today());
     if (aired.length === 0) throw badRequest('No episode of this show has aired yet');
     this.items.setEpisodes(row.id, aired, true, this.now());
     this.changed(userId, id);
@@ -123,7 +130,8 @@ export class ShowProgressService {
 
   /**
    * Re-checks all of one user's shows (used when lists are shown). Failures (e.g. TMDB down) leave
-   * that show as it was. Returns the progress of every show that could be checked.
+   * that show as it was. Returns the progress of every show that could be checked. Uses cached TMDB data
+   * even if expired (refreshed in the background), so opening a list never waits for TMDB.
    */
   async refreshUser(userId: number): Promise<Map<number, ShowProgress>> {
     return this.refreshRows(this.items.list(userId, { mediaType: 'tv' }));
@@ -133,18 +141,18 @@ export class ShowProgressService {
   async refreshAll(): Promise<{ checked: number; changed: number }> {
     const rows = this.items.allShows();
     const before = new Map(rows.map((r) => [r.id, r.status]));
-    const result = await this.refreshRows(rows);
+    const result = await this.refreshRows(rows, FRESH);
     let changed = 0;
     for (const [id, p] of result) if (before.get(id) !== p.status) changed++;
     return { checked: result.size, changed };
   }
 
-  private async refreshRows(rows: TrackedRow[]): Promise<Map<number, ShowProgress>> {
+  private async refreshRows(rows: TrackedRow[], opts?: GetOptions): Promise<Map<number, ShowProgress>> {
     const today = this.today();
     // All in parallel; the TMDB adapter's concurrency limit and cache keep this safe for hundreds of shows.
     const settled = await Promise.allSettled(
       rows.map(async (row) => {
-        const seasons = await this.catalog.allSeasons(row.tmdb_id);
+        const seasons = await this.catalog.allSeasons(row.tmdb_id, opts);
         return [
           row.id,
           this.apply(row, computeProgress(seasons, this.items.watchedEpisodes(row.id), today)),

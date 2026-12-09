@@ -12,6 +12,13 @@ export class CacheRepository {
     return row ? (JSON.parse(row.data) as T) : undefined;
   }
 
+  /** Returns the cached value even if it has expired, with its expiry time (for stale-while-revalidate). */
+  getEntry<T>(key: string): { value: T; expiresAt: string } | undefined {
+    const row = this.db.prepare('SELECT data, expires_at FROM tmdb_cache WHERE cache_key = ?').get(key) as
+      { data: string; expires_at: string } | undefined;
+    return row ? { value: JSON.parse(row.data) as T, expiresAt: row.expires_at } : undefined;
+  }
+
   set(key: string, value: unknown, now: string, expiresAt: string): void {
     this.db
       .prepare(

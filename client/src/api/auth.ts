@@ -2,16 +2,21 @@
 // holds the current user (or null), and login/logout simply update or clear it.
 import type { LoginInput, PublicUser, RegisterInput } from '@watchtracker/shared';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { forgetLists, restoreLists } from '../lib/device-cache';
 import { ApiRequestError, get, patch, post } from './client';
 
 export const meKey = ['me'] as const;
 
 export function useMe() {
+  const qc = useQueryClient();
   return useQuery({
     queryKey: meKey,
     queryFn: async () => {
       try {
-        return (await get<{ user: PublicUser }>('/api/auth/me')).user;
+        const { user } = await get<{ user: PublicUser }>('/api/auth/me');
+        // Before any page renders: this device's last copy of the lists, so they show at once.
+        restoreLists(qc, user.id);
+        return user;
       } catch (e) {
         if (e instanceof ApiRequestError && e.status === 401) return null;
         throw e;
@@ -28,13 +33,17 @@ export function useMe() {
 export function forgetUser(qc: QueryClient) {
   qc.setQueryData(meKey, null);
   qc.removeQueries({ predicate: (q) => q.queryKey[0] !== meKey[0] });
+  forgetLists();
 }
 
 export function useLogin() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: LoginInput) => post<{ user: PublicUser }>('/api/auth/login', input),
-    onSuccess: ({ user }) => qc.setQueryData(meKey, user),
+    onSuccess: ({ user }) => {
+      restoreLists(qc, user.id);
+      qc.setQueryData(meKey, user);
+    },
   });
 }
 

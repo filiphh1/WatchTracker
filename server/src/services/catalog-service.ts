@@ -9,7 +9,7 @@ import type {
   TitleDetails,
   TitleSummary,
 } from '@watchtracker/shared';
-import type { TmdbClient } from '../adapters/tmdb/tmdb-client.js';
+import type { GetOptions, TmdbClient } from '../adapters/tmdb/tmdb-client.js';
 import type {
   TmdbEpisodeRef,
   TmdbMovie,
@@ -116,14 +116,14 @@ export class CatalogService {
     };
   }
 
-  async details(mediaType: MediaType, tmdbId: number): Promise<TitleDetails> {
+  async details(mediaType: MediaType, tmdbId: number, opts?: GetOptions): Promise<TitleDetails> {
     return mediaType === 'movie'
-      ? movieDetails(await this.tmdb.movie(tmdbId))
-      : tvDetails(await this.tmdb.tv(tmdbId));
+      ? movieDetails(await this.tmdb.movie(tmdbId, opts))
+      : tvDetails(await this.tmdb.tv(tmdbId, opts));
   }
 
-  async season(tvId: number, seasonNumber: number): Promise<Season> {
-    const s = await this.tmdb.season(tvId, seasonNumber);
+  async season(tvId: number, seasonNumber: number, opts?: GetOptions): Promise<Season> {
+    const s = await this.tmdb.season(tvId, seasonNumber, opts);
     return {
       seasonNumber: s.season_number,
       name: s.name ?? `Season ${s.season_number}`,
@@ -140,9 +140,9 @@ export class CatalogService {
   }
 
   /** All seasons of a show in one call (1 request for the client instead of one per season). */
-  async allSeasons(tvId: number): Promise<Season[]> {
-    const show = await this.details('tv', tvId);
-    return Promise.all(show.seasons.map((s) => this.season(tvId, s.seasonNumber)));
+  async allSeasons(tvId: number, opts?: GetOptions): Promise<Season[]> {
+    const show = await this.details('tv', tvId, opts);
+    return Promise.all(show.seasons.map((s) => this.season(tvId, s.seasonNumber, opts)));
   }
 
   async collection(id: number): Promise<CollectionDetails> {
