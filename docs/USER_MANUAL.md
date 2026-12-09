@@ -68,7 +68,8 @@ Removing a movie shows **Undo** for a few seconds. Removing a show asks first, b
 as well.
 
 ### How the lists are sorted
-* **Watch List (shows):** the show you are closest to finishing comes first, with *"N episodes left"*.
+* **Watch List (shows):** the show you ticked an episode of most recently comes first, then the others with the one
+  you are closest to finishing first, each with *"N episodes left"*.
 * **Watch List (movies):** most recently added first.
 * **Watched:** most recently **finished** first (the date itself is not shown).
 * **Upcoming:** next episode or release date, soonest first, with the number of days left on the right (*Today*, *1 day*, *5 days*).

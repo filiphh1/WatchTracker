@@ -153,6 +153,19 @@ export class TrackingRepository {
       .all(itemId) as EpisodeKey[];
   }
 
+  /** The user's show with the most recently ticked episode (null if nothing is ticked). */
+  lastTickedShow(userId: number): number | null {
+    const row = this.db
+      .prepare(
+        `SELECT e.tracked_item_id AS id FROM watched_episodes e
+           JOIN tracked_items i ON i.id = e.tracked_item_id
+          WHERE i.user_id = ? AND i.status = 'watchlist'
+          ORDER BY e.watched_at DESC, e.rowid DESC LIMIT 1`,
+      )
+      .get(userId) as { id: number } | undefined;
+    return row?.id ?? null;
+  }
+
   setEpisodes(itemId: number, episodes: EpisodeKey[], watched: boolean, now: string): void {
     const add = this.db.prepare(
       `INSERT INTO watched_episodes (tracked_item_id, season_number, episode_number, watched_at)

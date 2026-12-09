@@ -99,7 +99,8 @@ WatchTracker's own id from the replies, not the TMDB id. Every `:id` route answe
 
 `TrackedItem` = `{id, tmdbId, mediaType, title, posterPath, status, addedAt, watchedAt, genreIds, originalLanguage}`,
 plus for shows in lists `remaining` (aired episodes not ticked; `null` if TMDB could not be reached) and `nextEpisode`.
-The shows Watch List is sorted by `remaining`, fewest first. Listing shows re-checks their status first.
+The shows Watch List starts with the show whose episode was ticked most recently, then the rest by `remaining`, fewest
+first. Listing shows re-checks their status first.
 Title, poster, genres and language are always taken from TMDB by the server; anything else in the request body is ignored.
 
 ## Episodes 🔒

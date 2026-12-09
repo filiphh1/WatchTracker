@@ -34,6 +34,10 @@ export class TrackingService {
     if (filter.mediaType === 'tv' && filter.status === 'watchlist') {
       // Unknown progress (TMDB unreachable) goes last; the sort is stable, so ties keep "newest added first".
       items.sort((a, b) => (a.remaining ?? Infinity) - (b.remaining ?? Infinity));
+      // The show watched most recently (last ticked episode) stays on top, so "continue watching" is one tap away.
+      const last = this.items.lastTickedShow(userId);
+      const i = items.findIndex((x) => x.id === last);
+      if (i > 0) items.unshift(...items.splice(i, 1));
     }
     return items;
   }
