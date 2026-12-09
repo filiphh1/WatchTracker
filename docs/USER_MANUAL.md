@@ -126,12 +126,19 @@ Pictures are only visible to you. Location and camera information inside photos 
 2. Choose what you want to hear about:
    * **New episodes of my shows** — on the day an episode airs;
    * **Releases of movies on my watch list** — on release day;
+   * **New sequels and prequels of my movies** — when a new film is added to the series of a movie you track, and
+     again when it comes out;
    * **Weekly e-mail with what is coming up** — every Monday morning, the next 7 days (only sent when there is
      something to report).
 3. **Send a test notification** checks that it works. Repeat step 1 on every device you want notified.
 
-Each episode or release is announced once. If the server was off for a while, missed announcements from the last two
-days are sent when it is back.
+Notifications arrive at a random moment **between 09:00 and 21:00**, never at night: an episode that airs at midnight
+reaches you sometime during that day. Each episode, release or sequel is announced once. If the server was off for a
+while, missed announcements from the last two days are sent when it is back.
+
+**Adding a sequel straight from the notification:** on Android and on computers, long-press or expand the
+notification and tap **Add to Watch List**. On iPhone, notifications cannot have buttons: tap the notification and the
+app asks **"Add … to your Watch List?"**.
 
 ## 10. Recommendations
 

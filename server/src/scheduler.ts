@@ -1,6 +1,6 @@
 // The "Scheduler" actor of the use cases: timed background jobs (node-cron), in the configured time zone.
 //
-//   every hour, minute 5  → new-episode / release notifications (idempotent, so running often is safe)
+//   every 10 minutes      → new-episode / release / sequel notifications, sent 09:00–21:00 (idempotent)
 //   Monday 08:00          → weekly e-mail digest (opt-in, once per week)
 //   every day, 03:00      → consistent copy of the database into DATA_DIR/backups (last 7 kept)
 //   every day, 03:30      → re-check every show's status (a new episode moves a watched show back) + clean-up
@@ -33,7 +33,7 @@ export function databaseBackup(ctx: AppContext) {
   };
 }
 
-export function hourlyNotifications(ctx: AppContext) {
+export function notificationJob(ctx: AppContext) {
   return async () => {
     const { users, sent } = await ctx.notifications.run();
     if (sent > 0) logger.info(`Notifications: ${sent} sent to ${users} user(s)`);
@@ -55,14 +55,14 @@ export function startScheduler(ctx: AppContext): () => void {
       logger.error(`Job "${name}" failed`, err);
     }
   };
-  const notify = safe('notifications', hourlyNotifications(ctx));
+  const notify = safe('notifications', notificationJob(ctx));
   const maintain = safe('daily maintenance', dailyMaintenance(ctx));
   const digest = safe('weekly digest', weeklyDigest(ctx));
   const backup = safe('database backup', databaseBackup(ctx));
   const options = { timezone: ctx.config.timeZone, noOverlap: true };
 
   const tasks: ScheduledTask[] = [
-    cron.schedule('5 * * * *', notify, { ...options, name: 'notifications' }),
+    cron.schedule('*/10 * * * *', notify, { ...options, name: 'notifications' }),
     cron.schedule('0 3 * * *', backup, { ...options, name: 'database-backup' }),
     cron.schedule('30 3 * * *', maintain, { ...options, name: 'daily-maintenance' }),
     cron.schedule('0 8 * * 1', digest, { ...options, name: 'weekly-digest' }),

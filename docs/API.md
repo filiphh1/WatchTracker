@@ -127,13 +127,18 @@ aired, watched}]}]}`. Shows only (a movie answers 400).
 | `POST /api/push/subscriptions` | browser `PushSubscription.toJSON()`: `{endpoint, keys: {p256dh, auth}}` | `201` · 400 if the endpoint is not a known push service (Apple, Google, Mozilla, Microsoft) |
 | `DELETE /api/push/subscriptions` | `{endpoint}` | `204` — only your own device |
 | `POST /api/push/test` | — | `{delivered}` — a test to your own devices only |
-| `GET /api/push/settings` | — | `{episodes, releases, weeklyDigest, devices, pushAvailable}` |
-| `PATCH /api/push/settings` | any of `{episodes, releases, weeklyDigest}` (booleans) | the settings |
+| `GET /api/push/settings` | — | `{episodes, releases, sequels, weeklyDigest, devices, pushAvailable}` |
+| `PATCH /api/push/settings` | any of `{episodes, releases, sequels, weeklyDigest}` (booleans) | the settings |
 
-**When notifications are sent.** A scheduled job runs every hour (minute 5, in `TZ`) and 30 s after start-up. For each
-user with a device it sends *"New episode: Title — S2E4 · Name"* for a tracked show's episode that aired today or in the
-last 2 days (catch-up after downtime), and *"Now released: Title"* for a watch-list movie — but never for something
-dated before the title was added. Each event is recorded in `notified_events` **before** sending, so it goes out once
+**When notifications are sent.** A scheduled job runs every 10 minutes (in `TZ`) and 30 s after start-up, but sends
+only between 09:00 and 21:00. For each user with a device it sends *"New episode: Title — S2E4 · Name"* for a tracked
+show's episode that aired today or in the last 2 days (catch-up after downtime), and *"Now released: Title"* for a
+watch-list movie — but never for something dated before the title was added. With `sequels` on, the TMDB collection
+of every tracked movie is checked: the first check only records its films (`collection_parts`); a film that appears
+later is announced as *"New in <collection>"*, and an untracked film of it that comes out as *"Out now: Title"*. These
+carry `add: {mediaType, tmdbId}` and open `/title/movie/<id>?add=1`; the service worker shows an **Add to Watch List**
+action where the browser supports it (not on iOS), and the page asks instead. Today's events each wait for their own
+fixed random minute of the day between 09:00 and 21:00 (`sendMinute(user, event, day)`); older ones go out at once. Each event is recorded in `notified_events` **before** sending, so it goes out once
 at most; if no device could be reached the record is removed and the next run tries again. Devices the push service
 reports as gone (404/410) are deleted. Every night at 03:30 all shows are re-checked (status rule) and old data is
 cleaned up.

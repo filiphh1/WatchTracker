@@ -145,8 +145,8 @@ export class CatalogService {
     return Promise.all(show.seasons.map((s) => this.season(tvId, s.seasonNumber, opts)));
   }
 
-  async collection(id: number): Promise<CollectionDetails> {
-    const c = await this.tmdb.collection(id);
+  async collection(id: number, opts?: GetOptions): Promise<CollectionDetails> {
+    const c = await this.tmdb.collection(id, opts);
     return {
       id: c.id,
       name: c.name,

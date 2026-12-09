@@ -7,12 +7,21 @@ interface Props {
   title: string;
   message: string;
   confirmLabel: string;
+  cancelLabel?: string;
   danger?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
-export function ConfirmDialog({ title, message, confirmLabel, danger, onConfirm, onCancel }: Props) {
+export function ConfirmDialog({
+  title,
+  message,
+  confirmLabel,
+  cancelLabel = 'Cancel',
+  danger,
+  onConfirm,
+  onCancel,
+}: Props) {
   const cancelRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -42,7 +51,7 @@ export function ConfirmDialog({ title, message, confirmLabel, danger, onConfirm,
           {confirmLabel}
         </button>
         <button className="btn btn-secondary" ref={cancelRef} onClick={onCancel}>
-          Cancel
+          {cancelLabel}
         </button>
       </div>
     </div>,

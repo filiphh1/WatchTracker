@@ -10,6 +10,7 @@ import { useToast } from './Toast';
 const OPTIONS: { key: keyof NotificationSettings; label: string }[] = [
   { key: 'episodes', label: 'New episodes of my shows' },
   { key: 'releases', label: 'Releases of movies on my watch list' },
+  { key: 'sequels', label: 'New sequels and prequels of my movies' },
   { key: 'weeklyDigest', label: 'Weekly e-mail with what is coming up' },
 ];
 

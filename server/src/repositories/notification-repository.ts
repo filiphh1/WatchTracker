@@ -58,11 +58,16 @@ export class NotificationRepository {
 
   settings(userId: number): NotificationSettings {
     const r = this.db
-      .prepare('SELECT notify_episodes, notify_releases, weekly_digest FROM users WHERE id = ?')
-      .get(userId) as { notify_episodes: number; notify_releases: number; weekly_digest: number } | undefined;
+      .prepare(
+        'SELECT notify_episodes, notify_releases, notify_sequels, weekly_digest FROM users WHERE id = ?',
+      )
+      .get(userId) as
+      | { notify_episodes: number; notify_releases: number; notify_sequels: number; weekly_digest: number }
+      | undefined;
     return {
       episodes: !!r?.notify_episodes,
       releases: !!r?.notify_releases,
+      sequels: !!r?.notify_sequels,
       weeklyDigest: !!r?.weekly_digest,
     };
   }
@@ -71,8 +76,33 @@ export class NotificationRepository {
     const current = this.settings(userId);
     const next = { ...current, ...s };
     this.db
-      .prepare('UPDATE users SET notify_episodes = ?, notify_releases = ?, weekly_digest = ? WHERE id = ?')
-      .run(Number(next.episodes), Number(next.releases), Number(next.weeklyDigest), userId);
+      .prepare(
+        'UPDATE users SET notify_episodes = ?, notify_releases = ?, notify_sequels = ?, weekly_digest = ? WHERE id = ?',
+      )
+      .run(
+        Number(next.episodes),
+        Number(next.releases),
+        Number(next.sequels),
+        Number(next.weeklyDigest),
+        userId,
+      );
+  }
+
+  /** The movies of a franchise already known for this user (empty = never checked before). */
+  knownParts(userId: number, collectionId: number): Set<number> {
+    const rows = this.db
+      .prepare('SELECT tmdb_id FROM collection_parts WHERE user_id = ? AND collection_id = ?')
+      .all(userId, collectionId) as { tmdb_id: number }[];
+    return new Set(rows.map((r) => r.tmdb_id));
+  }
+
+  rememberParts(userId: number, collectionId: number, tmdbIds: number[], now: string): void {
+    const insert = this.db.prepare(
+      'INSERT INTO collection_parts (user_id, collection_id, tmdb_id, seen_at) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING',
+    );
+    this.db.transaction(() => {
+      for (const id of tmdbIds) insert.run(userId, collectionId, id, now);
+    })();
   }
 
   /**

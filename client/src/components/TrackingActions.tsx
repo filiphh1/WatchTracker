@@ -4,6 +4,7 @@
 import type { TitleDetails } from '@watchtracker/shared';
 import { Check, Play, Plus } from 'lucide-react';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { useAddTracking, useLookup, useRemoveTracking, useSetStatus } from '../api/tracking';
 import { ConfirmDialog } from './ConfirmDialog';
 import { useToast } from './Toast';
@@ -35,6 +36,17 @@ export function TrackingActions({ title }: { title: TitleDetails }) {
   const toast = useToast();
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [confirmUnwatch, setConfirmUnwatch] = useState(false);
+  // Opened from a sequel notification (?add=1): offer to put the movie on the Watch List.
+  const [params, setParams] = useSearchParams();
+  const offerAdd = params.get('add') === '1' && lookup.isSuccess && !lookup.data;
+  const closeOffer = () =>
+    setParams(
+      (p) => {
+        p.delete('add');
+        return p;
+      },
+      { replace: true },
+    );
   const item = lookup.data;
   const busy = lookup.isPending || add.isPending || setStatus.isPending || remove.isPending;
   const onError = (e: Error) => toast({ message: e.message });
@@ -88,6 +100,19 @@ export function TrackingActions({ title }: { title: TitleDetails }) {
         <button className="btn-remove" disabled={busy} onClick={() => setConfirmRemove(true)}>
           Remove from list
         </button>
+      )}
+      {offerAdd && (
+        <ConfirmDialog
+          title={`Add ${title.title} to your Watch List?`}
+          message="You will get a notification when it comes out."
+          confirmLabel="Add"
+          cancelLabel="Not now"
+          onConfirm={() => {
+            closeOffer();
+            add.mutate({ tmdbId: title.tmdbId, mediaType: title.mediaType }, { onError });
+          }}
+          onCancel={closeOffer}
+        />
       )}
       {confirmUnwatch && item && (
         <ConfirmDialog

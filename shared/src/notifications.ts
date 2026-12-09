@@ -25,11 +25,13 @@ export interface UpcomingResponse {
 export interface NotificationSettings {
   episodes: boolean;
   releases: boolean;
+  /** A new movie in the franchise of a movie the user tracks: announced, and on its release day. */
+  sequels: boolean;
   weeklyDigest: boolean;
 }
 
 export const notificationSettingsSchema = z
-  .object({ episodes: z.boolean(), releases: z.boolean(), weeklyDigest: z.boolean() })
+  .object({ episodes: z.boolean(), releases: z.boolean(), sequels: z.boolean(), weeklyDigest: z.boolean() })
   .partial();
 
 /** A browser PushSubscription, as `subscription.toJSON()` returns it. */
@@ -49,4 +51,6 @@ export interface PushPayload {
   /** Page to open when the notification is tapped (always a path on this site). */
   url: string;
   tag?: string;
+  /** A movie the notification offers to add to the Watch List (button where the device supports it). */
+  add?: { mediaType: 'movie'; tmdbId: number };
 }

@@ -98,8 +98,8 @@ export class TmdbClient {
     return this.get<TmdbSeason>(`/tv/${tvId}/season/${seasonNumber}`, {}, TTL.season, opts);
   }
 
-  collection(id: number) {
-    return this.get<TmdbCollection>(`/collection/${id}`, {}, TTL.collection);
+  collection(id: number, opts?: GetOptions) {
+    return this.get<TmdbCollection>(`/collection/${id}`, {}, TTL.collection, opts);
   }
 
   /** This week's most popular titles (recommendations for users who track nothing yet). */
