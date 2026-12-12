@@ -21,6 +21,10 @@ export default tseslint.config(
     rules: reactHooks.configs.recommended.rules,
   },
   {
+    files: ['website/**/*.js'],
+    languageOptions: { globals: globals.browser },
+  },
+  {
     files: ['client/public/sw.js'],
     languageOptions: { globals: globals.serviceworker },
   },

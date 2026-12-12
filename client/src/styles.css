@@ -145,7 +145,8 @@ button {
   position: sticky;
   top: 0;
   z-index: 10;
-  padding: calc(env(safe-area-inset-top) + 14px) 20px 12px;
+  /* On wide screens the title lines up with the centred content column (.app-main, max 900px). */
+  padding: calc(env(safe-area-inset-top) + 14px) max(20px, calc((100% - 900px) / 2 + 20px)) 12px;
   border: 0 solid transparent;
   border-bottom-width: 1px;
   transition:

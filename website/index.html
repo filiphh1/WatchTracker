@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WatchTracker — your movies and shows, on your own server</title>
+    <meta
+      name="description"
+      content="Self-hosted movie and TV tracker. Track every episode, get notified about new ones, sync across devices. Runs on a Raspberry Pi next to Home Assistant."
+    />
+    <meta property="og:title" content="WatchTracker" />
+    <meta property="og:description" content="Every show. Every episode. On your own server." />
+    <meta property="og:image" content="assets/banner.png" />
+    <meta name="theme-color" content="#0b0b0f" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="#top"><span class="logo">WT</span> WatchTracker</a>
+      <nav aria-label="Sections">
+        <a href="#features">Features</a>
+        <a href="#screens">Screenshots</a>
+        <a href="#install">Install</a>
+        <a href="#tech">Under the hood</a>
+      </nav>
+      <a class="btn btn-small" href="https://github.com/filiphh1/WatchTracker">GitHub</a>
+    </header>
+
+    <main>
+      <section class="slide hero" id="top">
+        <div class="hero-text">
+          <p class="eyebrow">Self-hosted · free for personal use</p>
+          <h1>Every show.<br />Every episode.<br /><span class="accent">On your own server.</span></h1>
+          <p class="lead">
+            WatchTracker remembers what you watched, what you are in the middle of and what comes out next —
+            down to single episodes. It runs on your own hardware, installs on your phone like an app, and
+            keeps every device in sync.
+          </p>
+          <div class="actions">
+            <a class="btn" href="#install">Install it</a>
+            <a class="btn btn-ghost" href="https://github.com/filiphh1/WatchTracker">View the code</a>
+          </div>
+        </div>
+        <div class="hero-devices">
+          <img
+            src="assets/hero-devices.webp"
+            alt="WatchTracker on a laptop and a phone"
+            width="1520"
+            height="887"
+          />
+        </div>
+      </section>
+
+      <section class="slide problem">
+        <h2>Streaming is everywhere. Your progress is nowhere.</h2>
+        <div class="cards three">
+          <div class="card">
+            <h3>Five services, no overview</h3>
+            <p>Each app knows only its own shows. Which episode of which series were you on?</p>
+          </div>
+          <div class="card">
+            <h3>New episodes slip by</h3>
+            <p>A season comes back months later and you only find out when someone spoils it.</p>
+          </div>
+          <div class="card">
+            <h3>Your data, their servers</h3>
+            <p>Tracking sites keep your history, show ads and can close tomorrow.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="features">
+        <h2>Everything you watch, in one place</h2>
+        <div class="cards features">
+          <div class="card">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <h3>Search every title</h3>
+            <p>Movies and shows from TMDB, with rating, trailer and the rest of the franchise.</p>
+          </div>
+          <div class="card">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="m8 12 3 3 5-6" />
+            </svg>
+            <h3>Tick episodes</h3>
+            <p>
+              One tap per episode or a whole season. A show moves to Watched by itself — and back when a new
+              episode airs.
+            </p>
+          </div>
+          <div class="card">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+            </svg>
+            <h3>Notifications</h3>
+            <p>
+              New episodes, releases and new sequels — during the day, never at 3 AM. Works on iPhone too.
+            </p>
+          </div>
+          <div class="card">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2" y="4" width="13" height="10" rx="2" />
+              <rect x="17" y="8" width="5" height="12" rx="1" />
+              <path d="M6 18h6" />
+            </svg>
+            <h3>Live sync</h3>
+            <p>Tick an episode on your phone and the laptop shows it within a second.</p>
+          </div>
+          <div class="card">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v18M3 12h18" />
+              <circle cx="12" cy="12" r="9" />
+            </svg>
+            <h3>Upcoming</h3>
+            <p>A countdown to every next episode and release on your lists.</p>
+          </div>
+          <div class="card">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z" />
+            </svg>
+            <h3>Recommendations</h3>
+            <p>Based on what you watch, in the languages you watch.</p>
+          </div>
+          <div class="card">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="6" cy="6" r="3" />
+              <circle cx="18" cy="6" r="3" />
+              <circle cx="12" cy="18" r="3" />
+              <path d="M8.5 7.5 11 16M15.5 7.5 13 16M9 6h6" />
+            </svg>
+            <h3>Universes</h3>
+            <p>
+              Group related shows and movies — Breaking Bad, Better Call Saul, El Camino — and see them
+              linked.
+            </p>
+          </div>
+          <div class="card">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="11" width="16" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+            <h3>Private by design</h3>
+            <p>Your data stays on your server. Nightly backups, no ads, no tracking, CSV export any time.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="screens">
+        <h2>Made for your phone</h2>
+        <p class="lead center">Add it to your Home Screen and it opens like any other app.</p>
+        <div class="gallery" tabindex="0" aria-label="Screenshots (scroll sideways)">
+          <figure>
+            <img
+              src="assets/iphone-watchlist.webp"
+              alt="Shows watch list: Better Call Saul, Slow Horses, Severance and more, each with episodes left"
+              loading="lazy"
+              width="280"
+              height="572"
+            />
+            <figcaption>Your shows, closest to finished first</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="assets/iphone-sheet-show.webp"
+              alt="Slow Horses page sliding up over the shows list"
+              loading="lazy"
+              width="280"
+              height="572"
+            />
+            <figcaption>Tap a show: its page slides up</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="assets/iphone-episodes.webp"
+              alt="Better Call Saul season 3 with four episodes ticked"
+              loading="lazy"
+              width="280"
+              height="572"
+            />
+            <figcaption>Tick an episode or a whole season</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="assets/iphone-upcoming.webp"
+              alt="Upcoming tab: The Simpsons tomorrow, Fallout in 191 days"
+              loading="lazy"
+              width="280"
+              height="572"
+            />
+            <figcaption>Countdown to the next episode</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="assets/iphone-sheet-movie.webp"
+              alt="Dune: Part Three page over the movies list"
+              loading="lazy"
+              width="280"
+              height="572"
+            />
+            <figcaption>Trailer, rating and story</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="assets/iphone-search.webp"
+              alt="Search results for Dune"
+              loading="lazy"
+              width="280"
+              height="572"
+            />
+            <figcaption>Search every movie and show</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="assets/iphone-movies.webp"
+              alt="Movies watch list with upcoming films"
+              loading="lazy"
+              width="280"
+              height="572"
+            />
+            <figcaption>Movies you want to see</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="assets/iphone-profile.webp"
+              alt="Profile with notifications, universes and import/export"
+              loading="lazy"
+              width="280"
+              height="572"
+            />
+            <figcaption>Notifications, universes, export</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="slide" id="laptop">
+        <h2>And on the big screen</h2>
+        <p class="lead center">
+          The same app in any browser — tick an episode on the laptop and your phone updates.
+        </p>
+        <div class="mac-grid">
+          <figure>
+            <img
+              src="assets/mac-home.webp"
+              alt="Home with movie and show recommendations on a laptop"
+              loading="lazy"
+              width="1400"
+              height="827"
+            />
+            <figcaption>Recommendations from what you watch</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="assets/mac-sheet-show.webp"
+              alt="Slow Horses page open over the shows list on a laptop"
+              loading="lazy"
+              width="1400"
+              height="827"
+            />
+            <figcaption>A show opens over your list</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="slide" id="install">
+        <h2>Running in fifteen minutes</h2>
+        <p class="lead center">
+          A ready-made image for normal PCs and Raspberry Pi. Ideal next to Home Assistant on a Pi you already
+          have.
+        </p>
+        <div class="cards three steps">
+          <div class="card">
+            <span class="num">1</span>
+            <h3>Download</h3>
+            <code>docker pull ghcr.io/filiphh1/watchtracker</code>
+          </div>
+          <div class="card">
+            <span class="num">2</span>
+            <h3>Configure</h3>
+            <p>
+              A free TMDB key, an e-mail account to send from, and your own HTTPS certificate (a script makes
+              it).
+            </p>
+          </div>
+          <div class="card">
+            <span class="num">3</span>
+            <h3>Install on your phone</h3>
+            <p>Open the address, create your account, add it to the Home Screen.</p>
+          </div>
+        </div>
+        <div class="actions center">
+          <a class="btn" href="https://github.com/filiphh1/WatchTracker/blob/main/docs/INSTALL.md"
+            >Step-by-step guide</a
+          >
+          <a
+            class="btn btn-ghost"
+            href="https://github.com/filiphh1/WatchTracker/blob/main/docs/USER_MANUAL.md"
+            >User manual</a
+          >
+        </div>
+      </section>
+
+      <section class="slide" id="tech">
+        <h2>Under the hood</h2>
+        <div class="cards three">
+          <div class="card">
+            <h3>Front end</h3>
+            <p>
+              React 19, TypeScript, Vite, TanStack Query. An installable Progressive Web App with a service
+              worker for push.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Server</h3>
+            <p>
+              Node.js 24 and Express 5 in layers — routes, services, repositories — with adapters for TMDB,
+              e-mail, push and storage.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Data &amp; sync</h3>
+            <p>
+              SQLite with versioned migrations, Socket.IO rooms per user for live sync, a scheduler for
+              notifications and backups.
+            </p>
+          </div>
+        </div>
+        <ul class="chips" aria-label="Technologies">
+          <li>React</li>
+          <li>TypeScript</li>
+          <li>Node.js</li>
+          <li>Express</li>
+          <li>SQLite</li>
+          <li>Socket.IO</li>
+          <li>Web Push</li>
+          <li>Docker</li>
+          <li>Raspberry Pi</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        WatchTracker is source-available under the
+        <a href="https://github.com/filiphh1/WatchTracker/blob/main/LICENSE">PolyForm Noncommercial license</a
+        >: free for personal use, not for commercial use.
+      </p>
+      <p class="muted">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+    </footer>
+
+    <button class="present-toggle" type="button" title="Presentation mode (P)">Present</button>
+    <script src="present.js"></script>
+  </body>
+</html>

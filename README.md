@@ -1,8 +1,22 @@
 # WatchTracker
 
+![WatchTracker — every show, every episode, on your own server](website/assets/banner.png)
+
 Self-hostable tracker for the movies and TV shows you have **watched**, are **watching**, and want to watch — down to
 single episodes, with upcoming-release countdowns, notifications and real-time sync across your devices. Installs on a
 phone's Home Screen like a native app (Progressive Web App), and runs happily on a Raspberry Pi next to Home Assistant.
+
+**Website:** <https://filiphh1.github.io/WatchTracker/>
+
+<p align="center">
+  <img src="website/assets/iphone-watchlist.webp" width="190" alt="Shows watch list on a phone" />
+  <img src="website/assets/iphone-episodes.webp" width="190" alt="Episode ticks on a phone" />
+  <img src="website/assets/iphone-upcoming.webp" width="190" alt="Upcoming with countdown on a phone" />
+  <img src="website/assets/iphone-sheet-show.webp" width="190" alt="Show page over the list on a phone" />
+</p>
+<p align="center">
+  <img src="website/assets/mac-home.webp" width="770" alt="Home with recommendations on a laptop" />
+</p>
 
 ## Features
 
