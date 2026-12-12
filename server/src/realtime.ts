@@ -25,6 +25,8 @@ export function attachRealtime(httpServer: HttpServer, ctx: AppContext): Server 
   const io = new Server(httpServer, {
     path: '/socket.io',
     serveClient: false,
+    // Clients only receive messages, so anything large coming in is refused (memory-exhaustion guard).
+    maxHttpBufferSize: 10_000,
     // Leave other WebSocket upgrades alone (Vite's hot reload shares the server in development).
     destroyUpgrade: false,
     allowRequest: (req, callback) => {
