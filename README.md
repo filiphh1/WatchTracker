@@ -25,6 +25,7 @@ phone's Home Screen like a native app (Progressive Web App), and runs happily on
 You need a free [TMDB API key](https://www.themoviedb.org/settings/api) and an e-mail account to send from.
 
 ```bash
+docker pull ghcr.io/filiphh1/watchtracker      # download the app (ready-made image)
 mkdir -p data && sudo chown 1000:1000 data
 # create .env with your settings — see docs/INSTALL.md
 docker run -d --name watchtracker --restart unless-stopped -p 3444:3444 \

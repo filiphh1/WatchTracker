@@ -24,6 +24,23 @@ has to be built. Whatever you choose, you need:
 
 ## A. Raspberry Pi with Home Assistant OS
 
+**In short:** you never download or build the source code. WatchTracker comes as a ready-made Docker *image* (the
+app packed together with everything it needs). Docker downloads it from GitHub with one command (A.2) and runs it as a
+*container* next to Home Assistant. Your data, settings and certificate live in a folder on the Pi
+(`/share/watchtracker`), outside the container, so updating means downloading the new image and starting it again —
+nothing is lost.
+
+All commands below are typed into the **web terminal of the SSH add-on** (A.1), one at a time. Replace
+`192.168.1.50` with your Pi's address everywhere.
+
+| Step | What you do | Time |
+| --- | --- | --- |
+| A.1 | Install the SSH add-on, find the Pi's address | 5 min |
+| A.2 | Download the app (`docker pull`) | 2–5 min |
+| A.3–A.5 | Folders, certificate, settings file | 15 min |
+| A.6 | Start the app | 1 min |
+| A.7–A.8 | Trust the certificate on your phone, install the app | 5 min per device |
+
 ### A.1 Before you start
 
 * Install the **Advanced SSH & Web Terminal** add-on (Settings → Add-ons → Add-on store). In its configuration set a
@@ -38,7 +55,22 @@ has to be built. Whatever you choose, you need:
 * Find the Pi's address in Home Assistant under Settings → System → Network (e.g. `192.168.1.50`). Give it a fixed
   address in your router so it never changes.
 
-### A.2 Folders
+### A.2 Download the app
+
+```bash
+sudo docker pull ghcr.io/filiphh1/watchtracker
+```
+
+This downloads the latest WatchTracker image from GitHub's container registry (about 110 MB to download, 320 MB on
+disk; Docker picks the Raspberry Pi version automatically). Check that it is there:
+
+```bash
+sudo docker images ghcr.io/filiphh1/watchtracker     # one line, tag "latest"
+```
+
+The image is only the app: it does nothing until you start it in A.6, and it contains no settings or data.
+
+### A.3 Folders
 
 ```bash
 sudo mkdir -p /share/watchtracker/data /share/watchtracker/certs
@@ -47,7 +79,7 @@ sudo chown -R 1000:1000 /share/watchtracker/data
 
 The app runs as the unprivileged user with id **1000** inside the container, so it must own its data folder.
 
-### A.3 Certificate
+### A.4 Certificate
 
 Download the helper script and create the certificates for the address(es) you will use — the Pi's IP, and its name if
 you use one:
@@ -67,7 +99,7 @@ This makes:
 | `certs/ca/ca-cert.pem` | your own certificate authority — **install it on every device** (A.7) |
 | `certs/ca/ca-key.pem` | the CA's private key — keep it private; only needed to renew. It is never given to the app |
 
-### A.4 Settings: `/share/watchtracker/.env`
+### A.5 Settings: `/share/watchtracker/.env`
 
 Create it with `sudo nano /share/watchtracker/.env` (one setting per line, **no quotes, no comments after values**):
 
@@ -110,7 +142,7 @@ VAPID_SUBJECT=mailto:you@gmail.com
 
 Protect the file: `sudo chmod 600 /share/watchtracker/.env`. **Never share it.**
 
-### A.5 Start the app
+### A.6 Start the app
 
 ```bash
 sudo docker run -d --name watchtracker --restart unless-stopped \
@@ -132,7 +164,7 @@ sudo docker logs -f watchtracker        # expect: "WatchTracker production liste
 sudo docker inspect watchtracker --format '{{.State.Health.Status}}'   # "healthy" after ~30 s
 ```
 
-### A.6 Install the CA on your devices (once per device)
+### A.7 Install the CA on your devices (once per device)
 
 Copy `/share/watchtracker/certs/ca/ca-cert.pem` to your computer (e.g. through the Samba share add-on or
 `scp`) and send it to your phone (AirDrop, e-mail to yourself, cloud drive).
@@ -143,7 +175,7 @@ Copy `/share/watchtracker/certs/ca/ca-cert.pem` to your computer (e.g. through t
 * **Windows:** double-click → Install Certificate → Local Machine → "Trusted Root Certification Authorities".
 * **macOS:** double-click → Keychain Access → open the certificate → Trust → "Always Trust".
 
-### A.7 First use on the phone
+### A.8 First use on the phone
 
 1. Open `https://192.168.1.50:3444` (your address) in **Safari** on iPhone or **Chrome** on Android — no warning should
    appear.
@@ -151,9 +183,9 @@ Copy `/share/watchtracker/certs/ca/ca-cert.pem` to your computer (e.g. through t
 3. **Share → Add to Home Screen** (Android: menu → Install app).
 4. Open the app **from the Home Screen icon** → Profile → Notifications → **Enable notifications on this device** →
    Allow → **Send a test notification**. (iPhone: iOS 16.4 or newer, only in the Home Screen app.)
-5. When everyone has an account, set `ALLOW_SIGNUP=false` in `.env` and recreate the container (A.9).
+5. When everyone has an account, set `ALLOW_SIGNUP=false` in `.env` and recreate the container (A.10).
 
-### A.8 Backups
+### A.9 Backups
 
 **Automatic:** every night at 03:00 (and shortly after each start, if that day's copy is missing) the app writes a
 consistent copy of its database to `data/backups/nightly-YYYY-MM-DD.db` and keeps the last 7.
@@ -172,31 +204,31 @@ on. Without Home Assistant backups, copy `/share/watchtracker` to another machin
 **Restore:** stop the container, replace `data/watchtracker.db` with a backup copy (and delete `watchtracker.db-wal` /
 `-shm` next to it), start the container.
 
-### A.9 Updating, rolling back, uninstalling
+### A.10 Updating, rolling back, uninstalling
 
 ```bash
 sudo docker pull ghcr.io/filiphh1/watchtracker
 sudo docker stop watchtracker && sudo docker rm watchtracker
-# run the command from A.5 again — data and settings are outside the container, nothing is lost
+# run the command from A.6 again — data and settings are outside the container, nothing is lost
 ```
 
 Database upgrades (migrations) run automatically at start-up. **Rollback:** every published image also has a tag named
-after its commit (`sha-1a2b3c4`, see the repository's *Packages* page); run A.5 with
+after its commit (`sha-1a2b3c4`, see the repository's *Packages* page); run A.6 with
 `ghcr.io/filiphh1/watchtracker:sha-…` and restore the backup from before the update if the newer version had already
 upgraded the database. **Uninstall:** `sudo docker rm -f watchtracker && sudo docker rmi ghcr.io/filiphh1/watchtracker`,
 then delete `/share/watchtracker` if you no longer need the data.
 
-### A.10 Troubleshooting
+### A.11 Troubleshooting
 
 | Symptom | Cause / fix |
 | --- | --- |
 | Container restarts, log says `Invalid configuration: …` | a value in `.env` is missing or wrong — the message names it (never the value) |
-| `EACCES … server-key.pem` | the key is not readable for uid 1000 → the `chown` in A.3 |
-| `SQLITE_CANTOPEN` / `EACCES /data` | data folder not owned by 1000 → A.2 |
-| Phone shows a certificate warning | the CA is not installed/trusted on that device (A.6), or you used an address the certificate does not contain → run A.3 again with all addresses and restart the container |
+| `EACCES … server-key.pem` | the key is not readable for uid 1000 → the `chown` in A.4 |
+| `SQLITE_CANTOPEN` / `EACCES /data` | data folder not owned by 1000 → A.3 |
+| Phone shows a certificate warning | the CA is not installed/trusted on that device (A.7), or you used an address the certificate does not contain → run A.4 again with all addresses and restart the container |
 | No e-mail arrives | `sudo docker logs watchtracker \| grep -i mail` — "E-mail could not be sent" means wrong SMTP settings; also check the spam folder |
 | Search says "catalogue is not configured" | `TMDB_API_KEY` missing or rejected (the log says which) |
-| "Push notifications are not set up on this server" | `VAPID_*` missing in `.env` (A.4) |
+| "Push notifications are not set up on this server" | `VAPID_*` missing in `.env` (A.5) |
 | No "Enable notifications" button on iPhone | open the app from the Home Screen icon, not in Safari; iOS ≥ 16.4; the certificate must be trusted |
 | `unhealthy` | `sudo docker inspect watchtracker --format '{{json .State.Health}}'` shows the last checks |
 
@@ -207,10 +239,12 @@ then delete `/share/watchtracker` if you no longer need the data.
 Same image and settings as A, without the Home Assistant specifics. In a folder of your choice:
 
 ```bash
+docker pull ghcr.io/filiphh1/watchtracker      # download the app
 mkdir -p data && sudo chown 1000:1000 data
-sh make-certificates.sh certs 192.168.1.50      # script from scripts/ in this repository (or use a proxy, below)
+curl -fsSLO https://raw.githubusercontent.com/filiphh1/WatchTracker/main/scripts/make-certificates.sh
+sh make-certificates.sh certs 192.168.1.50      # your server's address (or skip both lines and use a proxy, below)
 sudo chown -R 1000:1000 certs/app
-# create .env as in A.4, then:
+# create .env as in A.5, then:
 docker run -d --name watchtracker --restart unless-stopped -p 3444:3444 \
   --env-file .env -v "$PWD/data:/data" -v "$PWD/certs/app:/certs:ro" ghcr.io/filiphh1/watchtracker
 ```
