@@ -190,6 +190,30 @@ main {
   filter: drop-shadow(0 30px 60px rgb(0 0 0 / 0.55));
 }
 
+.pair {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin-top: 32px;
+}
+
+.pair figure {
+  margin: 0;
+  width: 260px;
+  text-align: center;
+}
+
+.pair img {
+  width: 100%;
+  height: auto;
+}
+
+.pair figcaption {
+  color: var(--muted);
+  margin-top: 8px;
+  font-size: 0.95rem;
+}
+
 .mac-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -394,6 +418,10 @@ body.presenting .hero {
 
   .mac-grid {
     grid-template-columns: 1fr;
+  }
+
+  .pair {
+    gap: 16px;
   }
 
   .cards.three,
