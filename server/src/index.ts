@@ -47,10 +47,12 @@ async function main(): Promise<void> {
   // Notifications every hour; status re-check and clean-up every night (and both shortly after start).
   const stopScheduler = startScheduler(ctx);
 
-  // 0.0.0.0 = IPv4 on all interfaces (the Docker health check uses 127.0.0.1).
-  server.listen(config.port, '0.0.0.0', () => {
+  // Production: 0.0.0.0 = IPv4 on all interfaces (the Docker health check uses 127.0.0.1).
+  // Development: this computer only, because Vite's dev server must never be reachable from the network.
+  const host = config.env === 'development' ? '127.0.0.1' : '0.0.0.0';
+  server.listen(config.port, host, () => {
     logger.info(
-      `WatchTracker ${config.env} listening on ${config.https ? 'https' : 'http'}://0.0.0.0:${config.port} (TZ=${config.timeZone})`,
+      `WatchTracker ${config.env} listening on ${config.https ? 'https' : 'http'}://${host}:${config.port} (TZ=${config.timeZone})`,
     );
     if (!config.tmdbApiKey) logger.warn('TMDB_API_KEY is not set: search and title details will not work');
     if (!config.vapid) logger.warn('VAPID keys are not set: push notifications are disabled');
