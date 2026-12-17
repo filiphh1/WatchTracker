@@ -12,7 +12,8 @@ export interface RecommendationStrategy {
   recommend(library: TrackedRow[], mediaType: MediaType, rng: Rng): Promise<TitleSummary[]>;
 }
 
-export const PER_LIST = 12;
+/** Two full rows of 7 on a wide screen; narrower screens hide the last ones (see .rec-block in styles.css). */
+export const PER_LIST = 14;
 const POOL = 30;
 
 function shuffle<T>(items: T[], rng: Rng): T[] {
@@ -40,7 +41,7 @@ export function topLanguages(library: TrackedRow[]): Set<string> {
 /**
  * Based on the library: random seeds (up to 10 watched + 5 on the watch list), TMDB's recommendations
  * for each seed; a candidate scores +2 per watched seed and +1 per watch-list seed that recommends it.
- * Already-tracked titles and other languages are dropped; the best 30 are shuffled and 12 shown.
+ * Already-tracked titles and other languages are dropped; the best 30 are shuffled and 14 sent.
  */
 export class LibraryStrategy implements RecommendationStrategy {
   constructor(private readonly tmdb: TmdbClient) {}

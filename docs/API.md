@@ -152,11 +152,11 @@ per ISO week at most (`digest:2026-W45` in `notified_events`), never empty; retr
 
 | Route | Reply |
 | --- | --- |
-| `GET /api/recommendations` | `{movies: [TitleSummary], shows: [TitleSummary], basis: "library" \| "trending"}` — up to 12 each, different on every call (`Cache-Control: no-store`) |
+| `GET /api/recommendations` | `{movies: [TitleSummary], shows: [TitleSummary], basis: "library" \| "trending"}` — up to 14 each, different on every call (`Cache-Control: no-store`) |
 
 *Library* (you track something): up to 10 watched and 5 watch-list titles are picked at random as seeds; TMDB's
 recommendations for each (cached 72 h) score **+2 per watched seed, +1 per watch-list seed**; titles you already track and
-titles outside your two most common original languages are removed; the best 30 are shuffled and 12 returned.
+titles outside your two most common original languages are removed; the best 30 are shuffled and 14 returned.
 *Trending* (you track nothing yet): TMDB's trending titles of the week.
 
 ## Import / export 🔒

@@ -458,6 +458,24 @@ code {
   gap: 14px 12px;
 }
 
+/* Recommendations only show full rows: 14 titles where 7 fit side by side, 10 where 5 fit, otherwise 12
+   (2, 3, 4 or 6 per row). The widths follow from the grid above: n columns need n * 112px - 12px. */
+.rec-block {
+  container-type: inline-size;
+}
+
+@container (max-width: 771.98px) {
+  .rec-block .poster-grid > :nth-child(n + 13) {
+    display: none;
+  }
+}
+
+@container (min-width: 548px) and (max-width: 659.98px) {
+  .rec-block .poster-grid > :nth-child(n + 11) {
+    display: none;
+  }
+}
+
 .poster-row {
   display: grid;
   grid-auto-flow: column;
